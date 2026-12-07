@@ -51,7 +51,7 @@ export const settingsSchema = z
     // Width of the small breaks between neighboring cells (total gap, split
     // evenly between the two cells). Applies to every cell boundary that is
     // not a fold, vertically and horizontally, so the small breaks match.
-    cellGapMm: z.number().min(1).max(6).default(1.06),
+    cellGapMm: z.number().min(1).max(6).default(1.59),
     foldGapEveryRow: z.boolean().default(true),
     readingOrder: z.enum(['rows', 'quadrants', 'columns']).default('rows'),
     pdf: z
