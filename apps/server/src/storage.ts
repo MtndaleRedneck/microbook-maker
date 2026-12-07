@@ -14,7 +14,7 @@ import {
 
 const writes = new Map<string, Promise<void>>();
 export async function atomicJson(file: string, value: unknown) {
-  const snapshot = JSON.stringify(value, null, 2);
+  const snapshot = JSON.stringify(value);
   const pending = (writes.get(file) || Promise.resolve())
     .catch(() => {})
     .then(async () => {

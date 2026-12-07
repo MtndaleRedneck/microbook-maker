@@ -315,12 +315,14 @@ export function useWorkspace() {
           : sourceLocation(preview?.documentId === document.id ? preview.result?.cells[cell] : undefined);
       try {
         if (!equal(meta, document.metadata)) {
-          const updated = await api<BookDocument>(`/api/documents/${document.id}`, {
+          await api(`/api/documents/${document.id}`, {
             method: 'PATCH',
             body: JSON.stringify({ metadata: meta }),
           });
           if (generation.current !== sequence) return;
-          setDoc(updated);
+          setDoc((current) =>
+            current?.id === document.id ? { ...current, metadata: meta } : current,
+          );
         }
         const next = await post<RenderJob>(`/api/documents/${document.id}/renders`, {
           settings: structuredClone(settings),

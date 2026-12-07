@@ -75,6 +75,22 @@ export function ContentsPane({ w }: { w: Workspace }) {
   const sourceOrder = orderedContent(doc, settings.sectionOrder);
   const sections = new Map(doc.sections.map((section) => [section.id, section]));
   const images = doc.blocks.filter((block) => block.kind === 'image');
+  // Single-pass lookups: the row loop below queries these once per section, and
+  // filtering the full block list per section made every sidebar render O(sections x blocks).
+  const imageById = new Map(images.map((image) => [image.id, image]));
+  const assetById = new Map(doc.assets.map((asset) => [asset.id, asset]));
+  const imagesBySection = new Map<string, typeof images>();
+  const blocksBySection = new Map<string, typeof doc.blocks>();
+  for (const block of doc.blocks) {
+    const list = blocksBySection.get(block.sectionId) || [];
+    list.push(block);
+    blocksBySection.set(block.sectionId, list);
+    if (block.kind === 'image') {
+      const imageList = imagesBySection.get(block.sectionId) || [];
+      imageList.push(block as (typeof images)[number]);
+      imagesBySection.set(block.sectionId, imageList);
+    }
+  }
   const editableImageIds = new Set(
     imageLocations(doc, w.preview?.result, settings).map((entry) => entry.block.id),
   );
@@ -96,8 +112,8 @@ export function ContentsPane({ w }: { w: Workspace }) {
   const allSelected = doc.sections.every((section) => isIncluded(section.id));
   const includedCount = doc.sections.filter((section) => isIncluded(section.id)).length;
   const visibleImage = (id: string) => {
-    const block = images.find((entry) => entry.id === id);
-    const asset = doc.assets.find((entry) => entry.id === block?.assetId);
+    const block = imageById.get(id);
+    const asset = assetById.get(block?.assetId || '');
     const section = sections.get(block?.sectionId || '');
     const matches = `${section?.title || ''} ${asset?.alt || ''}`.toLowerCase().includes(query.toLowerCase());
     return matches && (filter !== 'custom' || !!block?.custom || !!asset?.custom);
@@ -231,13 +247,13 @@ export function ContentsPane({ w }: { w: Workspace }) {
           }
           const section = sections.get(item.id);
           if (!section) return null;
-          const sectionImages = images.filter(
-            (image) => image.sectionId === section.id && !detached.has(image.id),
+          const sectionImages = (imagesBySection.get(section.id) || []).filter(
+            (image) => !detached.has(image.id),
           );
           const matchingImages = sectionImages.filter((image) => visibleImage(image.id));
           const sectionMatches = section.title.toLowerCase().includes(query.toLowerCase());
           const customMatches = filter !== 'custom' || !!section.custom;
-          const sectionBlocks = doc.blocks.filter((block) => block.sectionId === section.id);
+          const sectionBlocks = blocksBySection.get(section.id) || [];
           // A section containing a single image is one editable item, not two copies of its title.
           const imageOnly =
             sectionBlocks.length === 1 &&

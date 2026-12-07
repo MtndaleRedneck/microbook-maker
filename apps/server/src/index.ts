@@ -313,7 +313,8 @@ app.patch('/api/documents/:id', async (req, res) => {
   const metadata = metadataSchema.parse(req.body.metadata);
   const updated = { ...doc, metadata };
   await store.saveDocument(updated);
-  res.json(updated);
+  // The client already holds the document; echoing it back costs megabytes per save.
+  res.status(204).end();
 });
 app.post('/api/documents/:id/text', async (req, res) => {
   const doc = getDocument(String(req.params.id));
