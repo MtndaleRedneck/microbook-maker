@@ -28,7 +28,7 @@ Running list of changes on top of upstream 2.5.2, newest last.
    backstop: cut short, never over, per the user's call.
 6. Border setting (borderMm) baked into the PDF
    Why: he wants a ~3 mm white border on every sheet edge without touching
-   the print dialog, and Page margins made his book grow a side. Border
+   the print dialog, and Page margins made the user's book grow a side. Border
    scales the finished page into the paper instead of shrinking cells, so
    the sheet count never changes and the file prints at 100% as-is.
 9. (this commit) Add a "2 columns" Reading order for folded-sheet Rich mode
@@ -51,4 +51,4 @@ Running list of changes on top of upstream 2.5.2, newest last.
 
 - The user's diagnosis confirmed by measurement on their prod render: in 17 of 34 mixed rows, a cell containing a scene break (stars converted to divider lines) ended deepest in its row, by 0.5-1mm, because the divider's fractional height shifted that cell's baseline grid. The baseline-grid fix (611f756) snaps the divider to exactly one line slot; after the fix only 2 of 35 mixed rows have a divider cell deepest, by 0.5mm (the rounding floor).
 - Guarantee: no cell ever ends deeper than its line-slot capacity; the existing overflow re-fit pass moves content on instead. Measured minimum text-to-cell-edge clearance: 1.12mm. Short cells (chapter ends, held-back blocks) stay short by design - 6 of 44 rows have one cell ending 1.7-8.2mm early for that reason.
-- cellGapMm default changed 1.06 -> 1.59mm so the red gaps match the current look: column breaks exactly as today (1.58mm), stacked-cell breaks slightly more generous than today (2.3mm text-to-text vs 1.78mm, same 6px box gap as columns). Both directions driven by the one setting. Pagination unchanged at his settings: 12 pages = 6 sheets, 190 cells, same as his current render.
+- cellGapMm default changed 1.06 -> 1.59mm so the red gaps match the current look: column breaks exactly as today (1.58mm), stacked-cell breaks slightly more generous than today (2.3mm text-to-text vs 1.78mm, same 6px box gap as columns). Both directions driven by the one setting. Pagination unchanged at the user's settings: 12 pages = 6 sheets, 190 cells, same as the current live render.
