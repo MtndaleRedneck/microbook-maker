@@ -48,6 +48,10 @@ export const settingsSchema = z
     borderStyle: z.enum(['dashed', 'solid', 'dotted', 'none']).default('solid'),
     foldGaps: z.boolean().default(true),
     foldGapMm: z.number().min(0.5).max(6).default(2.5),
+    // Width of the small breaks between neighboring cells (total gap, split
+    // evenly between the two cells). Applies to every cell boundary that is
+    // not a fold, vertically and horizontally, so the small breaks match.
+    cellGapMm: z.number().min(1).max(6).default(1.06),
     foldGapEveryRow: z.boolean().default(true),
     readingOrder: z.enum(['rows', 'quadrants', 'columns']).default('rows'),
     pdf: z

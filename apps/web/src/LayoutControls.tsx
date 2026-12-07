@@ -231,6 +231,7 @@ export function LayoutControls({ w }: { w: Workspace }) {
             </label>
             {check('foldGaps', 'Space at folds')}
             {s.foldGaps && <>{number('foldGapMm', 'Fold gap size', 'mm', 0.5, 6, 0.25)}</>}
+            {number('cellGapMm', 'Cell gap size', 'mm', 1, 6, 0.25)}
           </>
         )}
         {rich && !pdf && (

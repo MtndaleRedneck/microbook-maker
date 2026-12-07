@@ -44,8 +44,19 @@ async function layoutBook(payload: {
   }
   document.body.replaceChildren();
   document.body.classList.add('measuring');
+  // Baseline grid: every vertical space between blocks snaps to whole line
+  // slots, so all cells in a row hold the same number of lines and end at the
+  // same bottom edge, making the small-break gaps identical across the page.
+  const linePx = s.fontSizePx * s.lineHeight;
+  const snap = (px: number) => (linePx > 0 ? Math.round(px / linePx) * linePx : px);
+  const snapUp = (px: number) => (linePx > 0 ? Math.ceil(px / linePx - 1e-6) * linePx : px);
+  const flowReserve = Math.ceil(s.fontSizePx * Math.max(0, 1.2 - s.lineHeight) / 2);
+  // The small breaks between neighboring cells (never a fold) come from the
+  // cellGapMm setting: the total gap, split evenly between the two cells, the
+  // same vertically and horizontally so the breaks match.
+  const cellGapPx = ((s.cellGapMm ?? 1.06) * 96) / 25.4;
   const style = document.createElement('style');
-  style.textContent = `@page{size:Letter portrait;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:${fontStack};font-size:${s.fontSizePx}px;color:#000} .page{width:816px;height:1056px;position:relative;break-after:page;overflow:hidden;background:white}.page:last-child{break-after:auto}.cell{position:absolute;overflow:hidden;padding:0 2px}.flow{height:100%;overflow-x:clip;overflow-y:hidden;padding-bottom:${Math.ceil(s.fontSizePx * Math.max(0, 1.2 - s.lineHeight) / 2)}px;text-align:justify;text-align-last:left;line-height:${s.lineHeight}}p,blockquote,pre,li,h1,h2,h3,h4,h5,h6{margin:0;padding:0;font-size:1em;line-height:${s.lineHeight};overflow-wrap:anywhere}body.measuring p{ text-align:left!important;text-align-last:left!important }p{text-align:justify;text-align-last:left;text-indent:${s.paragraphIndentEm}em;margin-bottom:${s.paragraphStyle === 'spaced' ? s.lineHeight : s.paragraphGapEm}em}h1,h2,h3,h4,h5,h6{text-align:left;text-align-last:left;font-weight:700;font-size:${s.headingScale}em;line-height:1.05;margin:0.2em 0 0.1em}blockquote{font-style:italic}pre{white-space:pre-wrap;font-family:monospace;text-align:left;text-align-last:left}table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:1em;line-height:${s.lineHeight}}td{border:0.4px solid #000;padding:1px;overflow-wrap:anywhere}img{display:block;object-fit:contain;margin:0 auto}hr{border:0;border-top:0.5px solid #000;margin:0.4em 15%}hr.scene-break{border-top:0.5px solid #a8a8a8;width:26%;margin:0.55em auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}.book-header{overflow-wrap:anywhere;text-align:left;font-size:1.4em;font-weight:700;line-height:1.05;margin-bottom:0.4em}.list-item[data-marker]:before{content:attr(data-marker);}.source-page{font-size:.8em;color:#000;text-align:right;line-height:1}.book-author{font-size:0.7em;font-weight:400;margin-top:0.15em}`;
+  style.textContent = `@page{size:Letter portrait;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:${fontStack};font-size:${s.fontSizePx}px;color:#000} .page{width:816px;height:1056px;position:relative;break-after:page;overflow:hidden;background:white}.page:last-child{break-after:auto}.cell{position:absolute;overflow:hidden;padding:0 2px}.flow{height:100%;overflow-x:clip;overflow-y:hidden;padding-bottom:${flowReserve}px;text-align:justify;text-align-last:left;line-height:${s.lineHeight}}p,blockquote,pre,li,h1,h2,h3,h4,h5,h6{margin:0;padding:0;font-size:1em;line-height:${s.lineHeight};overflow-wrap:anywhere}body.measuring p{ text-align:left!important;text-align-last:left!important }p{text-align:justify;text-align-last:left;text-indent:${s.paragraphIndentEm}em;margin-bottom:${snap((s.paragraphStyle === 'spaced' ? s.lineHeight : s.paragraphGapEm) * s.fontSizePx)}px}h1,h2,h3,h4,h5,h6{text-align:left;text-align-last:left;font-weight:700;font-size:${s.headingScale}em;line-height:${snapUp(s.headingScale * s.fontSizePx * 1.05)}px;margin:${snap(0.2 * s.fontSizePx)}px 0 ${snap(0.1 * s.fontSizePx)}px}blockquote{font-style:italic}pre{white-space:pre-wrap;font-family:monospace;text-align:left;text-align-last:left}table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:1em;line-height:${s.lineHeight}}td{border:0.4px solid #000;padding:1px;overflow-wrap:anywhere}img{display:block;object-fit:contain;margin:0 auto}hr{border:0;border-top:0.5px solid #000;margin:${(snap(2 * 0.4 * s.fontSizePx + 0.5) - 0.5) / 2}px 15%}hr.scene-break{border-top:0.5px solid #a8a8a8;width:26%;margin:${(snap(2 * 0.55 * s.fontSizePx + 0.5) - 0.5) / 2}px auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}.book-header{overflow-wrap:anywhere;text-align:left;font-size:1.4em;font-weight:700;line-height:1.05;margin-bottom:0.4em}.list-item[data-marker]:before{content:attr(data-marker);}.source-page{font-size:.8em;color:#000;text-align:right;line-height:1}.book-author{font-size:0.7em;font-weight:400;margin-top:0.15em}`;
   document.head.querySelectorAll('style').forEach((e) => e.remove());
   document.head.append(style);
   await document.fonts.ready;
@@ -69,10 +80,11 @@ async function layoutBook(payload: {
   // Tight line boxes can be shorter than their glyphs. Reserve room for the ink
   // before pagination so clipping at a cell edge cannot shave off a line.
   const verticalInset = Math.max(
+    cellGapPx / 2,
     borderless ? 2 : 0,
     s.lineHeight < 1 ? Math.ceil((s.fontSizePx * (1.25 - s.lineHeight)) / 2) : 0,
   );
-  const sideInset = borderless ? 3 : 2;
+  const sideInset = Math.max(cellGapPx / 2, 2);
   const halfFoldGap = (s.foldGapMm * 96) / 25.4 / 2;
   if (booklet)
     style.textContent += `@page{size:${cellWidth}px ${cellHeight}px;margin:0}.page{width:${cellWidth}px;height:${cellHeight}px}.booklet-footer{position:absolute;left:3mm;right:3mm;bottom:1mm;display:flex;justify-content:space-between;font-size:5px;line-height:1;white-space:nowrap}`;
@@ -127,7 +139,7 @@ async function layoutBook(payload: {
     .compact-toc{display:grid;grid-template-columns:minmax(0,1fr) 17ch;gap:4px;text-align:left;line-height:1.1;margin-bottom:.15em}
     .compact-toc-title{min-width:0;${s.rich.contentsWrap ? 'overflow-wrap:anywhere;white-space:normal' : 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}}
     .compact-toc-location{font-size:.65em;white-space:nowrap;align-self:end}
-    .special-passage{display:block!important;margin:${s.rich.passageGapEm}em 0!important;text-indent:0!important;text-align:left!important;text-align-last:left!important}
+    .special-passage{display:block!important;margin:${snap(s.rich.passageGapEm * s.fontSizePx)}px 0!important;text-indent:0!important;text-align:left!important;text-align-last:left!important}
     .passage-poetry,.passage-letter{white-space:pre-line}
     .passage-quote,.passage-aside{padding-left:${s.rich.passageIndentEm}em}
     .drop-cap{float:left;font-size:${s.rich.dropCapLines}em;line-height:1;margin-right:.12em}
@@ -191,6 +203,19 @@ async function layoutBook(payload: {
     line.append(count, separator, title);
     element.append(line, details);
     return { element, count, details };
+  };
+  // Grow a block's bottom margin until its outer height is a whole number of
+  // line slots, so the text after it rejoins the baseline grid.
+  const snapBlockToGrid = (el: HTMLElement) => {
+    if (booklet || linePx <= 0) return;
+    const style = getComputedStyle(el);
+    const outer =
+      el.getBoundingClientRect().height +
+      (parseFloat(style.marginTop) || 0) +
+      (parseFloat(style.marginBottom) || 0);
+    const extra = snapUp(outer) - outer;
+    if (extra > 0.01)
+      el.style.marginBottom = `${(parseFloat(style.marginBottom) || 0) + extra}px`;
   };
   function createCell(index: number) {
     reportProgress();
@@ -259,6 +284,23 @@ async function layoutBook(payload: {
       if (slot % gridCols === midCol - 1) cell.style.paddingRight = horizontalGap;
       if (slot % gridCols === midCol) cell.style.paddingLeft = horizontalGap;
     }
+    if (!booklet && linePx > 0) {
+      // Exact line capacity: shrink the usable height to a whole number of line
+      // slots. Every cell in a row has the same padding, so every column holds
+      // the same number of lines and ends at the same bottom edge. The
+      // leftover (< 1 line) moves to the side away from the fold, keeping the
+      // fold gap exactly as set while the small breaks stay uniform.
+      const padTop = parseFloat(cell.style.paddingTop) || 0;
+      const padBottom = parseFloat(cell.style.paddingBottom) || 0;
+      const usable = cellHeight - padTop - padBottom - flowReserve;
+      const lines = Math.max(1, Math.floor(usable / linePx + 1e-6));
+      const leftover = usable - lines * linePx;
+      if (leftover > 0.01) {
+        const bottomIsFold = s.foldGaps && padBottom > verticalInset + 0.01;
+        if (bottomIsFold) cell.style.paddingTop = `${padTop + leftover}px`;
+        else cell.style.paddingBottom = `${padBottom + leftover}px`;
+      }
+    }
     const flow = document.createElement('div');
     flow.className = 'flow';
     // A first heading's top margin must stay inside the measured cell. Collapsing it
@@ -277,6 +319,7 @@ async function layoutBook(payload: {
       const sheetHeader = makeSheetHeader();
       sheetHeaders.set(index, sheetHeader);
       flow.append(sheetHeader.element);
+      snapBlockToGrid(sheetHeader.element);
     } else if (s.positionHeaders && index > 0 && needsPositionHeader) {
       const position = document.createElement('span');
       position.className = 'cell-position';
@@ -373,13 +416,13 @@ async function layoutBook(payload: {
       font-size:${s.headingScale}em;
       font-style:italic;
       font-weight:700;
-      line-height:1.05;
-      margin:.15em 0;
-      padding-bottom:${s.headingRules ? '.12em' : '0'};
+      line-height:${snapUp(s.headingScale * s.fontSizePx * 1.05)}px;
+      margin:${snap(0.15 * s.fontSizePx)}px 0;
+      padding-bottom:${s.headingRules ? snapUp(0.12 * s.fontSizePx + 0.5) - 0.5 + 'px' : '0'};
       border-bottom:${s.headingRules ? '.5px solid #000' : '0'};
     }
-    .heading-chapter {font-size:${s.chapterHeadingScale}em;margin:${s.chapterHeadingGapEm}em 0;font-style:${s.chapterHeadingStyle === 'upright' ? 'normal' : 'italic'}}
-    .heading-part {font-size:${s.partHeadingScale}em;margin:${s.partHeadingGapEm}em 0;font-style:${s.partHeadingStyle === 'upright' ? 'normal' : 'italic'}}
+    .heading-chapter {font-size:${s.chapterHeadingScale}em;line-height:${snapUp(s.chapterHeadingScale * s.fontSizePx * 1.05)}px;margin:${snap(s.chapterHeadingGapEm * s.fontSizePx)}px 0;font-style:${s.chapterHeadingStyle === 'upright' ? 'normal' : 'italic'}}
+    .heading-part {font-size:${s.partHeadingScale}em;line-height:${snapUp(s.partHeadingScale * s.fontSizePx * 1.05)}px;margin:${snap(s.partHeadingGapEm * s.fontSizePx)}px 0;font-style:${s.partHeadingStyle === 'upright' ? 'normal' : 'italic'}}
     .literary-heading .heading-label {
       display:block;
       font-family:${fontStack};
@@ -388,8 +431,8 @@ async function layoutBook(payload: {
       font-weight:400;
       font-variant-caps:small-caps;
       letter-spacing:.12em;
-      line-height:1.25;
-      margin-bottom:.1em;
+      line-height:${snapUp(0.6 * s.headingScale * s.fontSizePx * 1.25)}px;
+      margin-bottom:${snap(0.1 * s.headingScale * s.fontSizePx)}px;
     }
     .literary-heading .heading-title {display:block}
     .cell-position {float:left;width:auto;max-width:45%;overflow:hidden;text-overflow:ellipsis;height:${s.fontSizePx * s.lineHeight}px;margin-right:.4em;font-size:1em;font-style:italic;line-height:${s.lineHeight};text-align:left;text-align-last:left;white-space:nowrap;color:#000;font-variant-numeric:tabular-nums}
@@ -415,6 +458,7 @@ async function layoutBook(payload: {
     }
     clearGeneratedHeader(flow);
     flow.append(header);
+    snapBlockToGrid(header);
     if (
       header.getBoundingClientRect().bottom + s.fontSizePx * s.lineHeight >
       flow.getBoundingClientRect().bottom
