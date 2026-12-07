@@ -26,3 +26,8 @@ Running list of changes on top of upstream 2.5.2, newest last.
    column). Overflowing cells are repaginated one line shorter until
    everything fits, and the text flow now clips at the content bottom as a
    backstop: cut short, never over, per the user's call.
+6. Border setting (borderMm) baked into the PDF
+   Why: he wants a ~3 mm white border on every sheet edge without touching
+   the print dialog, and Page margins made his book grow a side. Border
+   scales the finished page into the paper instead of shrinking cells, so
+   the sheet count never changes and the file prints at 100% as-is.
