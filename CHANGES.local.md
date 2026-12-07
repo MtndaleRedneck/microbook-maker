@@ -39,3 +39,10 @@ Running list of changes on top of upstream 2.5.2, newest last.
 10. (this commit) Keep the normal arrow pointer over the print preview
    Why: the pdf.js text layer switches the mouse to a thin I-beam across the
    whole page, which is hard to see; the preview now keeps the default arrow.
+
+## 2026-12-07 Uniform cell bottoms on a baseline grid + adjustable cell gap (611f756)
+
+- All vertical block spacing (paragraph margins, heading line-heights/margins, heading rules, scene breaks, special passages) snaps to whole line slots, and each cell's usable height shrinks to an exact line multiple. Result: every cell in a row ends on the same line, so the red breaks and the gaps between stacked cells are uniform across the page. Leftover space moves to the non-fold side so the blue fold gap stays exact.
+- New setting `cellGapMm` (min 1, max 6, default 1.06mm): drives the small red cell gaps in both directions; UI control "Cell gap size" added in Layout after "Fold gap size".
+- Measured with the user's exact settings on their epub: before, 43/44 rows had ragged cell bottoms (spread up to 3.4mm on body rows); after, all 39 body rows are within 0.5mm. Exceptions: 3 rows where an unbreakable block (chapter heading or paragraph start) moves to the next column, leaving one cell short by 1.7-7.1mm. Page count unchanged: 12 pages = 6 sheets.
+- Verified in all three reading orders: Quadrants 12 pages/189 cells; Across rows 13 pages/196 cells (rows mode carves the full fold gap at every row boundary, upstream behavior, so it costs one extra side at these settings); 2-column 13 pages/25 cells, column bottoms uniform within 0.6mm except chapter ends.
