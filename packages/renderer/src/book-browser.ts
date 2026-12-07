@@ -23,6 +23,7 @@ async function layoutBook(payload: {
   fontStack: string;
   printedAt?: string;
   positionLabels?: Record<number, string>;
+  tightCells?: Record<number, number>;
 }) {
   const { document: book, assetBase, fontStack } = payload;
   const booklet = payload.settings.printFormat === 'booklet';
@@ -44,7 +45,7 @@ async function layoutBook(payload: {
   document.body.replaceChildren();
   document.body.classList.add('measuring');
   const style = document.createElement('style');
-  style.textContent = `@page{size:Letter portrait;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:${fontStack};font-size:${s.fontSizePx}px;color:#000} .page{width:816px;height:1056px;position:relative;break-after:page;overflow:hidden;background:white}.page:last-child{break-after:auto}.cell{position:absolute;overflow:hidden;padding:0 2px}.flow{height:100%;overflow:visible;text-align:justify;text-align-last:left;line-height:${s.lineHeight}}p,blockquote,pre,li,h1,h2,h3,h4,h5,h6{margin:0;padding:0;font-size:1em;line-height:${s.lineHeight};overflow-wrap:anywhere}body.measuring p{ text-align:left!important;text-align-last:left!important }p{text-align:justify;text-align-last:left;text-indent:${s.paragraphIndentEm}em;margin-bottom:${s.paragraphStyle === 'spaced' ? s.lineHeight : s.paragraphGapEm}em}h1,h2,h3,h4,h5,h6{text-align:left;text-align-last:left;font-weight:700;font-size:${s.headingScale}em;line-height:1.05;margin:0.2em 0 0.1em}blockquote{font-style:italic}pre{white-space:pre-wrap;font-family:monospace;text-align:left;text-align-last:left}table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:1em;line-height:${s.lineHeight}}td{border:0.4px solid #000;padding:1px;overflow-wrap:anywhere}img{display:block;object-fit:contain;margin:0 auto}hr{border:0;border-top:0.5px solid #000;margin:0.4em 15%}hr.scene-break{border-top:0.5px solid #a8a8a8;width:26%;margin:0.55em auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}.book-header{overflow-wrap:anywhere;text-align:left;font-size:1.4em;font-weight:700;line-height:1.05;margin-bottom:0.4em}.list-item[data-marker]:before{content:attr(data-marker);}.source-page{font-size:.8em;color:#000;text-align:right;line-height:1}.book-author{font-size:0.7em;font-weight:400;margin-top:0.15em}`;
+  style.textContent = `@page{size:Letter portrait;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:${fontStack};font-size:${s.fontSizePx}px;color:#000} .page{width:816px;height:1056px;position:relative;break-after:page;overflow:hidden;background:white}.page:last-child{break-after:auto}.cell{position:absolute;overflow:hidden;padding:0 2px}.flow{height:100%;overflow-x:clip;overflow-y:hidden;padding-bottom:${Math.ceil(s.fontSizePx * Math.max(0, 1.2 - s.lineHeight) / 2)}px;text-align:justify;text-align-last:left;line-height:${s.lineHeight}}p,blockquote,pre,li,h1,h2,h3,h4,h5,h6{margin:0;padding:0;font-size:1em;line-height:${s.lineHeight};overflow-wrap:anywhere}body.measuring p{ text-align:left!important;text-align-last:left!important }p{text-align:justify;text-align-last:left;text-indent:${s.paragraphIndentEm}em;margin-bottom:${s.paragraphStyle === 'spaced' ? s.lineHeight : s.paragraphGapEm}em}h1,h2,h3,h4,h5,h6{text-align:left;text-align-last:left;font-weight:700;font-size:${s.headingScale}em;line-height:1.05;margin:0.2em 0 0.1em}blockquote{font-style:italic}pre{white-space:pre-wrap;font-family:monospace;text-align:left;text-align-last:left}table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:1em;line-height:${s.lineHeight}}td{border:0.4px solid #000;padding:1px;overflow-wrap:anywhere}img{display:block;object-fit:contain;margin:0 auto}hr{border:0;border-top:0.5px solid #000;margin:0.4em 15%}hr.scene-break{border-top:0.5px solid #a8a8a8;width:26%;margin:0.55em auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}.book-header{overflow-wrap:anywhere;text-align:left;font-size:1.4em;font-weight:700;line-height:1.05;margin-bottom:0.4em}.list-item[data-marker]:before{content:attr(data-marker);}.source-page{font-size:.8em;color:#000;text-align:right;line-height:1}.book-author{font-size:0.7em;font-weight:400;margin-top:0.15em}`;
   document.head.querySelectorAll('style').forEach((e) => e.remove());
   document.head.append(style);
   await document.fonts.ready;
@@ -76,6 +77,7 @@ async function layoutBook(payload: {
   let renderedCharacters = 0;
   let overflows = 0;
   const overflowDetails: string[] = [];
+  const overflowCells = new Set<number>();
   let cacheHits = 0;
   let cacheMisses = 0;
   const preparedContent = prepareRichContent(book, s);
@@ -229,6 +231,11 @@ async function layoutBook(payload: {
     // A first heading's top margin must stay inside the measured cell. Collapsing it
     // through this container moves the whole 100%-height flow below its clipping edge.
     flow.style.display = 'flow-root';
+    // Cells that overflowed on an earlier pass give up whole lines of capacity,
+    // so the hard bottom cutoff wins over borderline font metrics.
+    const tightLines = payload.tightCells?.[index] || 0;
+    if (tightLines)
+      flow.style.height = `calc(100% - ${(tightLines * s.fontSizePx * s.lineHeight).toFixed(3)}px)`;
     cell.dataset.slot = String(slot);
     const needsSheetHeader = s.rich.sheetHeaders === 'every' && index > 0 && index % 32 === 0;
     const needsPositionHeader =
@@ -1312,6 +1319,7 @@ async function layoutBook(payload: {
       cellBounds.bottom - parseFloat(cellStyle.borderBottomWidth) - parseFloat(cellStyle.paddingBottom);
     if (bounds.top < top - 0.25 || bounds.bottom > bottom + 0.25) {
       overflows++;
+      overflowCells.add(flows.indexOf(f));
       overflowDetails.push(
         `cell ${flows.indexOf(f) + 1} flow ${bounds.top.toFixed(1)}-${bounds.bottom.toFixed(1)} outside ${top.toFixed(1)}-${bottom.toFixed(1)}`,
       );
@@ -1329,6 +1337,7 @@ async function layoutBook(payload: {
         child.scrollWidth > Math.ceil(rect.width) + 1
       ) {
         overflows++;
+        overflowCells.add(flows.indexOf(f));
         overflowDetails.push(
           `cell ${flows.indexOf(f) + 1} ${child.className || child.tagName} ${rect.width.toFixed(1)}x${rect.height.toFixed(1)} scroll ${child.scrollWidth}x${child.scrollHeight}`,
         );
@@ -1345,13 +1354,14 @@ async function layoutBook(payload: {
         rect.right > bounds.right + 0.25
       ) {
         overflows++;
+        overflowCells.add(flows.indexOf(f));
         overflowDetails.push(
           `cell ${flows.indexOf(f) + 1} spread ${child.className || child.tagName} ${rect.width.toFixed(1)}x${rect.height.toFixed(1)}`,
         );
       }
     }
   }
-  if (!positionWidthsChanged && (expectedCharacters !== renderedCharacters || overflows))
+  if (!positionWidthsChanged && expectedCharacters !== renderedCharacters)
     throw new Error(
       `Layout verification failed: ${overflows} overflows, ${renderedCharacters}/${expectedCharacters} characters${overflowDetails.length ? ` (${overflowDetails.join('; ')})` : ''}`,
     );
@@ -1370,6 +1380,7 @@ async function layoutBook(payload: {
   return {
     positionLabels,
     positionWidthsChanged,
+    overflowCells: [...overflowCells],
     wordCount: words,
     destinations,
     sectionRegions,
@@ -1389,13 +1400,20 @@ async function layoutBook(payload: {
 
 /** Final counts can change a marker's width. Repaginate until text and marker widths agree. */
 export async function renderBook(payload: Parameters<typeof layoutBook>[0]) {
+  // A cell that still prints past its hard bottom cutoff (borderline font
+  // metrics) is tightened by whole lines and repaginated: cut short, never over.
+  const tightCells: Record<number, number> = { ...(payload.tightCells || {}) };
   for (let pass = 0; pass < 8; pass++) {
-    const { positionLabels, positionWidthsChanged, ...result } = await layoutBook(payload);
-    if (!positionWidthsChanged) return result;
-    payload = { ...payload, positionLabels };
+    const { positionLabels, positionWidthsChanged, overflowCells, ...result } = await layoutBook({
+      ...payload,
+      tightCells,
+    });
+    if (!positionWidthsChanged && !overflowCells.length) return result;
+    if (positionWidthsChanged) payload = { ...payload, positionLabels };
+    for (const index of overflowCells) tightCells[index] = (tightCells[index] || 0) + 1;
   }
   throw new Error(
-    'Position headers did not settle. Turn off position headers or adjust text size and retry.',
+    'Layout did not settle (position headers or overflowing cells). Turn off position headers or adjust text size and retry.',
   );
 }
 
