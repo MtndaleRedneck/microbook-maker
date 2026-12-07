@@ -350,6 +350,7 @@ export function LayoutControls({ w }: { w: Workspace }) {
                 />
               </label>
               {!booklet && number('marginMm', 'Page margins', 'mm', 0, 12, 0.5)}
+              {!booklet && number('borderMm', 'Border (scaled, keeps sheet count)', 'mm', 0, 12, 0.25)}
               {check('sourcePageNumbers', 'Source page numbers')}
               <label className="field">
                 <span>Opening image order</span>

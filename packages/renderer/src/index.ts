@@ -450,11 +450,17 @@ export async function render(
       destinations = imposed.destinations;
       sectionRegions = imposed.sectionRegions;
     }
+    // borderMm: the book renderer grew each page around the content; scaling
+    // here shrinks it back so the paper border lands exactly on Letter.
+    const borderMm =
+      !classic && job.settings.printFormat !== 'booklet' ? job.settings.borderMm || 0 : 0;
+    const borderScale = borderMm ? (816 - (2 * borderMm * 96) / 25.4) / 816 : 1;
     const pdf = await page.pdf({
       outline: !classic && job.settings.rich.bookmarks,
       format: 'Letter',
       printBackground: true,
       preferCSSPageSize: false,
+      scale: borderScale,
       timeout: 600000,
       omitBackground: false,
     });
@@ -465,7 +471,12 @@ export async function render(
     const previewAt = performance.now();
     await page.screenshot({
       path: path.join(outputDir, 'thumbnail.png') as `${string}.png`,
-      clip: { x: 0, y: 0, width: 816, height: 1056 },
+      clip: {
+        x: 0,
+        y: 0,
+        width: 816 + (2 * borderMm * 96) / 25.4 / borderScale,
+        height: 1056 + (1056 * (1 - borderScale)) / borderScale,
+      },
       captureBeyondViewport: true,
     });
     await fs.writeFile(path.join(outputDir, 'output.html'), await page.content());

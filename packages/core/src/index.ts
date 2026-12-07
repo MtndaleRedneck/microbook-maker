@@ -148,6 +148,7 @@ export const settingsSchema = z
     includeImages: z.boolean().default(true),
     excludedImageIds: z.array(z.string().max(200)).max(10000).default([]),
     marginMm: z.number().min(0).max(12).default(0),
+    borderMm: z.number().min(0).max(12).default(0),
     selectedSections: z.array(z.string()).nullable().default(null),
     sectionOrder: z
       .array(z.string())

@@ -52,6 +52,13 @@ async function layoutBook(payload: {
   const margin = (s.marginMm * 96) / 25.4;
   const cellWidth = booklet ? geometry.width / 0.75 : (816 - margin * 2) / 4;
   const cellHeight = booklet ? geometry.height / 0.75 : (1056 * 0.997 - margin * 2) / 4;
+  // borderMm scales the finished page down and centers it, adding a true paper
+  // border without changing pagination, so the sheet count never moves. The
+  // PDF page size stays exactly Letter, so printing at 100% lands as-is.
+  const borderMm = booklet ? 0 : s.borderMm || 0;
+  const borderX = (borderMm * 96) / 25.4;
+  const borderScale = borderX ? (816 - borderX * 2) / 816 : 1;
+  const borderY = borderX ? (1056 * (1 - borderScale)) / 2 : 0;
   const borderless = !booklet && s.borderStyle === 'none';
   // Tight line boxes can be shorter than their glyphs. Reserve room for the ink
   // before pagination so clipping at a cell edge cannot shave off a line.
@@ -72,6 +79,7 @@ async function layoutBook(payload: {
   const sheetHeaders = new Map<number, { element: HTMLElement; count: HTMLElement; details: HTMLElement }>();
   let spreadFull = false;
   let page: HTMLElement;
+  let cellParent: HTMLElement;
   let current = -1;
   let expectedCharacters = 0;
   let renderedCharacters = 0;
@@ -184,6 +192,24 @@ async function layoutBook(payload: {
       page = document.createElement('div');
       page.className = 'page';
       document.body.append(page);
+      cellParent = page;
+      if (borderScale !== 1) {
+        // Grow the page around the normal 816x1056 content; the matching
+        // printToPDF scale shrinks the whole thing back onto exactly Letter.
+        Object.assign(page.style, {
+          width: `${816 + (2 * borderX) / borderScale}px`,
+          height: `${1056 + (2 * borderY) / borderScale}px`,
+        });
+        cellParent = document.createElement('div');
+        Object.assign(cellParent.style, {
+          position: 'absolute',
+          left: `${borderX / borderScale}px`,
+          top: `${borderY / borderScale}px`,
+          width: '816px',
+          height: '1056px',
+        });
+        page.append(cellParent);
+      }
     }
     const slot = slots[index % 16];
     const x = booklet ? 0 : margin + (slot % 4) * cellWidth;
@@ -253,16 +279,16 @@ async function layoutBook(payload: {
       flow.append(position);
     }
     cell.append(flow);
-    page.append(cell);
+    cellParent.append(cell);
     flows.push(flow);
     maps.push({
       index,
       slot: booklet ? undefined : slot,
       page: booklet ? index : Math.floor(index / 16),
-      x: x * 0.75,
-      y: y * 0.75,
-      width: cellWidth * 0.75,
-      height: cellHeight * 0.75,
+      x: (borderX + borderScale * x) * 0.75,
+      y: (borderY + borderScale * y) * 0.75,
+      width: cellWidth * borderScale * 0.75,
+      height: cellHeight * borderScale * 0.75,
       blockIds: [],
       text: '',
     });
@@ -1157,8 +1183,8 @@ async function layoutBook(payload: {
     destinations[id] = {
       page: cell.page,
       cell: booklet ? cell.index + 1 : (cell.slot ?? cell.index % 16) + 1,
-      x: (rect.left - bounds.left) * 0.75,
-      y: (rect.top - bounds.top) * 0.75,
+      x: (rect.left - bounds.left) * borderScale * 0.75,
+      y: (rect.top - bounds.top) * borderScale * 0.75,
     };
   }
   const sectionRegions: NonNullable<RenderResult['sectionRegions']> = [];
@@ -1184,10 +1210,10 @@ async function layoutBook(payload: {
     sectionRegions.push({
       sectionId,
       page: pageNodes.indexOf(page),
-      x: (rect.left - bounds.left) * 0.75,
-      y: (rect.top - bounds.top) * 0.75,
-      width: rect.width * 0.75,
-      height: (Math.min(bottom, cellBounds.bottom) - rect.top) * 0.75,
+      x: (rect.left - bounds.left) * borderScale * 0.75,
+      y: (rect.top - bounds.top) * borderScale * 0.75,
+      width: rect.width * borderScale * 0.75,
+      height: (Math.min(bottom, cellBounds.bottom) - rect.top) * borderScale * 0.75,
     });
     locatedSections.add(sectionId);
   }
@@ -1258,10 +1284,10 @@ async function layoutBook(payload: {
       const headerRect = sheetHeader.element.getBoundingClientRect();
       const pageRect = sheetHeader.element.closest('.page')!.getBoundingClientRect();
       map.sheetHeader = {
-        x: (headerRect.x - pageRect.x) * 0.75,
-        y: (headerRect.y - pageRect.y) * 0.75,
-        width: headerRect.width * 0.75,
-        height: headerRect.height * 0.75,
+        x: (headerRect.x - pageRect.x) * borderScale * 0.75,
+        y: (headerRect.y - pageRect.y) * borderScale * 0.75,
+        width: headerRect.width * borderScale * 0.75,
+        height: headerRect.height * borderScale * 0.75,
       };
     }
     if (positionHeaders[map.index]) {
@@ -1284,10 +1310,10 @@ async function layoutBook(payload: {
       const headerRect = positionHeaders[map.index].getBoundingClientRect();
       const pageRect = positionHeaders[map.index].closest('.page')!.getBoundingClientRect();
       map.positionHeader = {
-        x: (headerRect.x - pageRect.x) * 0.75,
-        y: (headerRect.y - pageRect.y) * 0.75,
-        width: headerRect.width * 0.75,
-        height: headerRect.height * 0.75,
+        x: (headerRect.x - pageRect.x) * borderScale * 0.75,
+        y: (headerRect.y - pageRect.y) * borderScale * 0.75,
+        width: headerRect.width * borderScale * 0.75,
+        height: headerRect.height * borderScale * 0.75,
       };
       if (Math.abs(previousWidth - positionHeaders[map.index].getBoundingClientRect().width) > 0.05)
         positionWidthsChanged = true;
