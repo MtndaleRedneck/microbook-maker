@@ -52,9 +52,10 @@ async function layoutBook(payload: {
   const snapUp = (px: number) => (linePx > 0 ? Math.ceil(px / linePx - 1e-6) * linePx : px);
   const flowReserve = Math.ceil(s.fontSizePx * Math.max(0, 1.2 - s.lineHeight) / 2);
   // The small breaks between neighboring cells (never a fold) come from the
-  // cellGapMm setting: the hard minimum clearance from any content to every
-  // cell edge, the same vertically and horizontally so the breaks match. The
-  // visible break between two cells is twice the setting.
+  // cellGapMm setting: the total visible gap across a break, split evenly
+  // between the two cells, the same vertically and horizontally so the breaks
+  // match. Each cell keeps at least half the setting from the shared edge; the
+  // fitter never lets content past the inset, so the gap is a hard limit.
   const cellGapPx = ((s.cellGapMm ?? 1.59) * 96) / 25.4;
   const style = document.createElement('style');
   style.textContent = `@page{size:Letter portrait;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:${fontStack};font-size:${s.fontSizePx}px;color:#000} .page{width:816px;height:1056px;position:relative;break-after:page;overflow:hidden;background:white}.page:last-child{break-after:auto}.cell{position:absolute;overflow:hidden;padding:0 2px}.flow{height:100%;overflow-x:clip;overflow-y:hidden;padding-bottom:${flowReserve}px;text-align:justify;text-align-last:left;line-height:${s.lineHeight}}p,blockquote,pre,li,h1,h2,h3,h4,h5,h6{margin:0;padding:0;font-size:1em;line-height:${s.lineHeight};overflow-wrap:anywhere}body.measuring p{ text-align:left!important;text-align-last:left!important }p{text-align:justify;text-align-last:left;text-indent:${s.paragraphIndentEm}em;margin-bottom:${snap((s.paragraphStyle === 'spaced' ? s.lineHeight : s.paragraphGapEm) * s.fontSizePx)}px}h1,h2,h3,h4,h5,h6{text-align:left;text-align-last:left;font-weight:700;font-size:${s.headingScale}em;line-height:${snapUp(s.headingScale * s.fontSizePx * 1.05)}px;margin:${snap(0.2 * s.fontSizePx)}px 0 ${snap(0.1 * s.fontSizePx)}px}blockquote{font-style:italic}pre{white-space:pre-wrap;font-family:monospace;text-align:left;text-align-last:left}table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:1em;line-height:${s.lineHeight}}td{border:0.4px solid #000;padding:1px;overflow-wrap:anywhere}img{display:block;object-fit:contain;margin:0 auto}hr{border:0;border-top:0.5px solid #000;margin:${(snap(2 * 0.4 * s.fontSizePx + 0.5) - 0.5) / 2}px 15%}hr.scene-break{border-top:0.5px solid #a8a8a8;width:26%;margin:${(snap(2 * 0.55 * s.fontSizePx + 0.5) - 0.5) / 2}px auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}.book-header{overflow-wrap:anywhere;text-align:left;font-size:1.4em;font-weight:700;line-height:1.05;margin-bottom:0.4em}.list-item[data-marker]:before{content:attr(data-marker);}.source-page{font-size:.8em;color:#000;text-align:right;line-height:1}.book-author{font-size:0.7em;font-weight:400;margin-top:0.15em}`;
@@ -79,10 +80,13 @@ async function layoutBook(payload: {
   const borderY = borderX ? (1056 * (1 - borderScale)) / 2 : 0;
   const borderless = !booklet && s.borderStyle === 'none';
   // Tight line boxes can be shorter than their glyphs. Reserve room for the ink
-  // on top of the hard clearance so even descenders keep cellGapMm from the edge.
-  const inkReserve = Math.ceil((s.fontSizePx * Math.max(0, 1.25 - s.lineHeight)) / 2);
-  const verticalInset = Math.max(cellGapPx + inkReserve, borderless ? 2 : 0);
-  const sideInset = Math.max(cellGapPx, 2);
+  // before pagination so clipping at a cell edge cannot shave off a line.
+  const verticalInset = Math.max(
+    cellGapPx / 2,
+    borderless ? 2 : 0,
+    s.lineHeight < 1 ? Math.ceil((s.fontSizePx * (1.25 - s.lineHeight)) / 2) : 0,
+  );
+  const sideInset = Math.max(cellGapPx / 2, 2);
   const halfFoldGap = (s.foldGapMm * 96) / 25.4 / 2;
   if (booklet)
     style.textContent += `@page{size:${cellWidth}px ${cellHeight}px;margin:0}.page{width:${cellWidth}px;height:${cellHeight}px}.booklet-footer{position:absolute;left:3mm;right:3mm;bottom:1mm;display:flex;justify-content:space-between;font-size:5px;line-height:1;white-space:nowrap}`;
