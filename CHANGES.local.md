@@ -36,3 +36,6 @@ Running list of changes on top of upstream 2.5.2, newest last.
    break mid-sheet; the 2-column option gives each side two full-height
    columns (one vertical fold, no mid-sheet break) so the story flows
    straight down the left column and into the right one.
+10. (this commit) Keep the normal arrow pointer over the print preview
+   Why: the pdf.js text layer switches the mouse to a thin I-beam across the
+   whole page, which is hard to see; the preview now keeps the default arrow.

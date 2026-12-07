@@ -3315,3 +3315,10 @@ html[data-spoiler-free='true'] .pdfViewer .textLayer {
   max-height: 360px;
   overflow: auto;
 }
+
+/* The pdf.js text layer switches the mouse to a thin I-beam across the whole
+   preview page, which is hard to see. Keep the normal arrow over the page. */
+.viewer-holder .pdf-viewport,
+.viewer-holder .pdfViewer .textLayer :is(span, br) {
+  cursor: default;
+}
