@@ -20,3 +20,9 @@ Running list of changes on top of upstream 2.5.2, newest last.
    render, and every metadata save round-tripped the whole multi-MB document;
    sidebar clicks and editing felt slow. Maps are built in one pass, metadata
    saves return 204 and merge locally, and saved JSON is compact.
+5. `f2bb04f` Never print past a column's hard bottom cutoff
+   Why: on the server's font metrics a column's last line could land in the
+   fold-gap band below the column (seen with scene-break dividers in the
+   column). Overflowing cells are repaginated one line shorter until
+   everything fits, and the text flow now clips at the content bottom as a
+   backstop: cut short, never over, per the user's call.
