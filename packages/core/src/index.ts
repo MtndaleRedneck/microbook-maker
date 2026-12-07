@@ -284,6 +284,8 @@ export interface Block {
   linkedTargetKey?: string;
   listMarker?: string;
   listDepth?: number;
+  /** A detected scene break, drawn as a short, centered, light divider. */
+  sceneBreak?: boolean;
   /** User-created content or a user-selected replacement for source artwork. */
   custom?: boolean;
   /** Original source asset retained so an image replacement can be undone. */
@@ -309,6 +311,8 @@ export interface Asset {
   mediaType: string;
   alt: string;
   custom?: boolean;
+  width?: number;
+  height?: number;
 }
 export interface Section {
   id: string;

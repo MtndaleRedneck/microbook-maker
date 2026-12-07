@@ -18,7 +18,7 @@ import {
 
 import { IMPORT_LIMITS } from './import-limits.ts';
 export { IMPORT_LIMITS } from './import-limits.ts';
-export const IMPORT_REVISION = 5;
+export const IMPORT_REVISION = 6;
 const md = new MarkdownIt({ html: false, linkify: false, xhtmlOut: true });
 type XmlNode = any;
 const name = (n: XmlNode): string => (n.localName || n.nodeName || '').toLowerCase();
@@ -578,8 +578,9 @@ export async function importDocument(
           )
         )
           throw new Error(`Unsafe SVG image: ${raw}`);
+        let dimensions: { width: number; height: number };
         try {
-          imageDimensions(bytes, type);
+          dimensions = imageDimensions(bytes, type);
         } catch (error) {
           throw new Error(`${(error as Error).message}: ${raw}`);
         }
@@ -594,6 +595,8 @@ export async function importDocument(
             path: `assets/${filename}`,
             mediaType: type,
             alt: attr(node, 'alt'),
+            width: dimensions.width,
+            height: dimensions.height,
           });
           assetByPath.set(resource, assetId);
         }
@@ -871,6 +874,44 @@ export async function importDocument(
     }
     const last = block.inlines.findLast((i) => i.text.length > 0);
     if (last) last.text = last.text.replace(/ $/, '');
+  }
+  // Scene breaks written as a row of divider glyphs, or as a small ornament image
+  // the book reuses, are separators, not prose or illustrations. They print as a
+  // short, centered, light divider, clearly distinct from a full-width chapter rule.
+  const dividerRow = /^[*⁂✳✱✲✦✧❉❊❋◆◇•·◦‣\s_~=–—-]+$/u;
+  const ornamentUse = new Map<string, number>();
+  for (const block of doc.blocks)
+    if (block.kind === 'image' && block.assetId && !block.custom)
+      ornamentUse.set(block.assetId, (ornamentUse.get(block.assetId) || 0) + 1);
+  for (let i = 0; i < doc.blocks.length; i++) {
+    const block = doc.blocks[i];
+    if (block.generated || block.custom || block.note) continue;
+    if (block.kind === 'paragraph') {
+      const text = block.inlines
+        .map((inline) => inline.text)
+        .join('')
+        .trim();
+      const glyphs = text.replace(/\s+/g, '').length;
+      if (
+        glyphs >= 2 &&
+        ![...text].some((character) => /[\p{L}\p{N}]/u.test(character)) &&
+        dividerRow.test(text) &&
+        (glyphs >= 3 || /[*⁂✳✱✲✦✧❉❊❋◆◇•·◦‣]/u.test(text))
+      )
+        doc.blocks[i] = { ...block, kind: 'separator', sceneBreak: true, inlines: [] };
+    } else if (block.kind === 'image' && block.assetId && !block.imageHeading) {
+      const asset = doc.assets.find((candidate) => candidate.id === block.assetId);
+      if (
+        asset?.width &&
+        asset.height &&
+        asset.width <= 400 &&
+        asset.height <= 60 &&
+        asset.width / asset.height >= 2 &&
+        (ornamentUse.get(block.assetId) || 0) >= 3 &&
+        doc.blocks[i + 1]?.captionFor !== block.id
+      )
+        doc.blocks[i] = { ...block, kind: 'separator', sceneBreak: true, inlines: [] };
+    }
   }
   doc.wordCount = wordCount(doc.blocks.map(blockText).join('\n'));
   if (!doc.blocks.length) throw new Error('No readable content was found');
