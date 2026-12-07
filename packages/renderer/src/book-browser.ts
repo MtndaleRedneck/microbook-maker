@@ -1004,6 +1004,7 @@ async function layoutBook(payload: {
       registerLabels();
     }
     expectedCharacters += text.length;
+    let marker: HTMLElement | undefined;
     if (
       block.kind === 'paragraph' &&
       ['continuous', 'markers'].includes(s.paragraphStyle) &&
@@ -1013,7 +1014,7 @@ async function layoutBook(payload: {
       original.style.margin = '0';
       original.style.textIndent = '0';
       // An explicit separator keeps adjacent paragraphs distinct without dropping author text.
-      const marker = document.createElement('span');
+      marker = document.createElement('span');
       marker.textContent = s.paragraphStyle === 'markers' ? ' ¶ ' : ' ';
       marker.dataset.decoration = 'true';
       flow.append(marker);
@@ -1123,6 +1124,9 @@ async function layoutBook(payload: {
         if (start < text.length) flow = nextCell();
       }
     }
+    // A separator whose paragraph moved entirely to a later cell dangles at the
+    // bottom of its cell and can spill past the cell edge; drop it.
+    if (marker && marker.parentElement && !marker.nextSibling) marker.remove();
     if (blockIndex % 24 === 0) {
       await new Promise((r) => setTimeout(r, 0));
     }
