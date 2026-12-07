@@ -57,3 +57,15 @@ Running list of changes on top of upstream 2.5.2, newest last.
 
 - The setting means the TOTAL visible gap across a red break, split evenly between the two cells; each cell keeps at least half the setting from the shared edge. The fitter never places content past the inset, so the limit holds for text, headings, dividers and images; anything that would land closer shifts to the next column.
 - Default 1.59mm reproduces the current live spacing (column breaks unchanged at 1.58mm); steps are 0.1mm and any value 0.5-6 can be typed. At the default the user's book stays at 12 pages = 6 sheets, 190 cells.
+
+## 2026-12-07d Cell gap split into horizontal and vertical settings + verified at the new defaults
+
+- Two settings replace the single one: `cellGapHorizontalMm` (side-by-side cell breaks, default 1.75mm) and `cellGapVerticalMm` (stacked cell breaks, default 1.15mm). Same total-visible-gap semantics and hard-limit enforcement; 0.1mm steps, any value 0.5-6 can be typed.
+- Measured on the user's epub with their exact settings at the new defaults: 12 pages = 6 sheets, 190 cells, same pagination as the live render and as the previous look (1.59/1.06). No content shifts; only the red gaps themselves change size.
+- Hard limit verified by ink scan at four settings (today 1.59/1.06, default 1.75/1.15, both 0.5, both 3): zero content closer than half the setting to any cell edge in every variant; the 3mm variant grows the book to 13 pages as expected, all others stay at 12.
+
+## 2026-12-07e Site theme selector: Instinct 1, Instinct 2, Tab
+
+- Theme selector in the top bar switches the whole site between three looks; the choice is remembered per device and applied before first paint. Instinct 1 is the default.
+- Instinct 1: dark gray with a sage accent, ombre on the primary button only. Instinct 2: Paper Teal, a light theme. Tab: darker graphite with sage, tighter radii and smaller controls (38px buttons on desktop, 44px on phones), thin rim light on cards.
+- The full palette across all stylesheets (including the folding simulator) is remapped to semantic variables, so every panel, dialog and menu follows the active look. The paper preview stays white.
