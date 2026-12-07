@@ -1,15 +1,15 @@
 .fold-overlay {
   position: fixed;
   inset: 0;
-  background: #060e17;
+  background: var(--page);
   z-index: 200;
 }
 .fold-workspace {
   position: fixed;
   inset: 0;
   z-index: 201;
-  background: #101c28;
-  color: #dae5ed;
+  background: var(--surface);
+  color: var(--text);
   display: flex;
   flex-direction: column;
   outline: 0;
@@ -24,17 +24,17 @@
   justify-content: center;
   gap: 8px;
   min-height: 36px;
-  border: 1px solid #2a3b49;
+  border: 1px solid var(--raised);
   border-radius: 8px;
   padding: 7px 12px;
-  background: #152331;
+  background: var(--surface);
   color: inherit;
   font: inherit;
   cursor: pointer;
   white-space: nowrap;
 }
 .fold-workspace button:hover:not(:disabled) {
-  background: #213544;
+  background: var(--surface);
 }
 .fold-workspace button:disabled {
   opacity: 0.4;
@@ -44,7 +44,7 @@
 .fold-workspace input:focus-visible,
 .fold-workspace select:focus-visible,
 .fold-workspace textarea:focus-visible {
-  outline: 2px solid #89d9c0;
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 .fold-workspace .icon-button {
@@ -54,20 +54,20 @@
   padding: 7px;
 }
 .fold-workspace button.primary {
-  background: #86d4bd;
-  color: #0b2c29;
-  border-color: #86d4bd;
+  background: var(--accent);
+  color: var(--success-bg);
+  border-color: var(--accent);
   font-weight: 600;
 }
 .fold-workspace button.primary:hover:not(:disabled) {
-  background: #a5e5d1;
+  background: var(--accent);
 }
 .fold-header {
   display: flex;
   align-items: center;
   gap: 20px;
   padding: 16px 22px;
-  border-bottom: 1px solid #293b49;
+  border-bottom: 1px solid var(--raised);
   flex: none;
 }
 .fold-header h2 {
@@ -80,15 +80,15 @@
 }
 .fold-header p {
   margin: 4px 0 0;
-  color: #97a9b7;
+  color: var(--muted);
   font-size: 12px;
 }
 .fold-badge {
   font-size: 10px;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: #88c9b6;
-  border: 1px solid #335648;
+  color: var(--accent);
+  border: 1px solid var(--accent);
   border-radius: 20px;
   padding: 3px 7px;
   font-weight: 500;
@@ -103,7 +103,7 @@
   align-items: center;
   gap: 8px;
   padding: 12px 22px;
-  border-bottom: 1px solid #293b49;
+  border-bottom: 1px solid var(--raised);
   flex: none;
   flex-wrap: wrap;
 }
@@ -113,10 +113,10 @@
 .fold-workspace input:not([type='range']):not([type='file']),
 .fold-workspace select,
 .fold-workspace textarea {
-  background: #0b1722;
-  border: 1px solid #2a3b49;
+  background: var(--page);
+  border: 1px solid var(--raised);
   border-radius: 7px;
-  color: #dbe6ed;
+  color: var(--text);
   font: inherit;
   padding: 9px 11px;
   min-width: 0;
@@ -141,7 +141,7 @@
 }
 .fold-stage {
   position: relative;
-  background: #0b141e;
+  background: var(--page);
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -167,7 +167,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  text-shadow: 0 1px 4px #000;
+  text-shadow: 0 1px 4px var(--page);
 }
 .fold-paper-status strong {
   font-size: 22px;
@@ -175,7 +175,7 @@
 }
 .fold-paper-status span {
   font-size: 12px;
-  color: #9baebb;
+  color: var(--muted);
 }
 .fold-camera-actions {
   display: flex;
@@ -188,9 +188,9 @@
   font-size: 12px;
 }
 .fold-camera-actions button[aria-pressed='true'] {
-  background: #86d4bd;
-  color: #102c29;
-  border-color: #86d4bd;
+  background: var(--accent);
+  color: var(--success-bg);
+  border-color: var(--accent);
 }
 .fold-stage-bottom {
   position: absolute;
@@ -202,7 +202,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: #8da1b0;
+  color: var(--muted);
   font-size: 12px;
 }
 .fold-stage-bottom span {
@@ -215,10 +215,10 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #b6d4c4;
+  background: var(--accent);
 }
 .fold-stage-bottom i:nth-of-type(2) {
-  background: #e1c19b;
+  background: var(--warn);
   margin-left: 9px;
 }
 .fold-stage-bottom p {
@@ -226,14 +226,14 @@
   text-align: right;
 }
 .fold-controls {
-  border-left: 1px solid #293b49;
+  border-left: 1px solid var(--raised);
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
 .fold-section {
   padding: 18px;
-  border-bottom: 1px solid #293b49;
+  border-bottom: 1px solid var(--raised);
 }
 .fold-section h3 {
   font-size: 14px;
@@ -248,7 +248,7 @@
 }
 .fold-section-title > span {
   font-size: 12px;
-  color: #95a7b5;
+  color: var(--muted);
 }
 .fold-workspace fieldset {
   padding: 0;
@@ -258,7 +258,7 @@
 }
 .fold-section label {
   display: block;
-  color: #a9bac7;
+  color: var(--muted);
   font-size: 12px;
   margin-bottom: 14px;
 }
@@ -274,19 +274,19 @@
   min-height: 64px;
 }
 .fold-hint {
-  color: #95a7b5;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.5;
   margin: 8px 0 12px;
 }
 .fold-slider-label output {
   float: right;
-  color: #dce9ef;
+  color: var(--text);
 }
 .fold-workspace input[type='range'] {
   width: 100%;
   height: 20px;
-  accent-color: #86d4bd;
+  accent-color: var(--accent);
   margin: 8px 0;
   cursor: pointer;
 }
@@ -301,7 +301,7 @@
   margin-top: 10px;
   width: 100%;
   background: transparent;
-  color: #b1c3cf;
+  color: var(--muted);
 }
 .fold-playback {
   display: flex;
@@ -333,12 +333,12 @@
   padding: 10px 8px;
 }
 .fold-timeline li button.is-current {
-  background: #1e3a38;
+  background: var(--surface);
 }
 .fold-timeline li button > span {
   width: 25px;
   height: 25px;
-  border: 1px solid #40535c;
+  border: 1px solid var(--raised);
   border-radius: 50%;
   font-size: 12px;
   display: grid;
@@ -353,7 +353,7 @@
   display: block;
   font-size: 11px;
   line-height: 1.4;
-  color: #9ab0bb;
+  color: var(--muted);
   margin-top: 4px;
   overflow: hidden;
   white-space: nowrap;
@@ -361,18 +361,18 @@
   max-width: 212px;
 }
 .fold-exposed p {
-  color: #aabac6;
+  color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 .fold-exposed strong {
   display: block;
-  color: #d0dde4;
+  color: var(--text);
   font-weight: 500;
 }
 .fold-limitation {
-  color: #8599a7;
+  color: var(--muted);
   padding: 16px 18px;
   margin: 0;
   font-size: 11px;
@@ -384,14 +384,14 @@
   gap: 12px;
   align-items: center;
   padding: 10px 22px;
-  background: #16352f;
-  color: #c3e9db;
+  background: var(--success-bg);
+  color: var(--accent-soft);
   font-size: 13px;
   flex: none;
 }
 .fold-message.is-error {
-  background: #3b2827;
-  color: #f4c3b6;
+  background: var(--error-bg);
+  color: var(--error);
 }
 .fold-message > button {
   margin-left: auto;
@@ -402,16 +402,16 @@
 }
 .fold-video-progress progress {
   flex: 1;
-  accent-color: #89d9c0;
+  accent-color: var(--accent);
 }
 .fold-graphics-error {
   position: absolute;
   inset: 30% 12%;
   padding: 22px;
-  border: 1px solid #945f54;
+  border: 1px solid var(--error-bg);
   border-radius: 10px;
   background: #251b1cee;
-  color: #ffd6ca;
+  color: var(--error);
   line-height: 1.6;
   height: fit-content;
 }
@@ -473,7 +473,7 @@
   .fold-controls {
     overflow: visible;
     border-left: 0;
-    border-top: 1px solid #293b49;
+    border-top: 1px solid var(--raised);
     scrollbar-gutter: auto;
   }
   .fold-header h2 {
@@ -529,7 +529,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: #90a6b6;
+  color: var(--muted);
   font-size: 12px;
 }
 .fold-main-actions,
@@ -542,12 +542,12 @@
   margin-left: auto;
 }
 .fold-secondary-actions {
-  border-left: 1px solid #30404e;
+  border-left: 1px solid var(--raised);
   padding-left: 12px;
 }
 .fold-secondary-actions small {
   font-size: 11px;
-  color: #85d1b9;
+  color: var(--accent);
 }
 .fold-body {
   grid-template-columns: minmax(0, 1fr);
@@ -563,7 +563,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 14px 16px;
-  border-bottom: 1px solid #293b49;
+  border-bottom: 1px solid var(--raised);
 }
 .fold-panel-heading h3 {
   font-size: 14px;
@@ -580,14 +580,14 @@
   gap: 9px;
   max-width: calc(100% - 24px);
   padding: 8px 10px;
-  border: 1px solid #334957;
+  border: 1px solid var(--raised);
   border-radius: 13px;
   background: #13232eea;
   box-shadow: 0 8px 28px #0004;
 }
 .fold-paper-actions > span {
   font-size: 13px;
-  color: #a6bbc7;
+  color: var(--muted);
   white-space: nowrap;
   padding: 0 4px;
 }
@@ -612,9 +612,9 @@
   font-size: 12px;
 }
 .fold-layer-options button[aria-pressed='true'] {
-  color: #102c29;
-  background: #86d4bd;
-  border-color: #86d4bd;
+  color: var(--success-bg);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .fold-paper-actions:has(.fold-layer-options) {
   flex-wrap: wrap;
@@ -637,10 +637,10 @@
   max-height: calc(100dvh - 96px);
   overflow: auto;
   padding: 18px;
-  border: 1px solid #354a58;
+  border: 1px solid var(--raised);
   border-radius: 13px;
-  background: #142330;
-  color: #dae5ed;
+  background: var(--surface);
+  color: var(--text);
   box-shadow: 0 16px 60px #0008;
 }
 .fold-method-menu h2 {
@@ -650,7 +650,7 @@
 .fold-method-menu label {
   display: block;
   font-size: 12px;
-  color: #a6bac7;
+  color: var(--muted);
   margin-bottom: 14px;
 }
 .fold-method-menu input,
@@ -658,10 +658,10 @@
   display: block;
   margin-top: 6px;
   width: 100%;
-  background: #0c1822;
-  border: 1px solid #324856;
+  background: var(--page);
+  border: 1px solid var(--line);
   border-radius: 7px;
-  color: #dce9ef;
+  color: var(--text);
   padding: 10px;
   font: inherit;
   font-size: 14px;
@@ -677,20 +677,20 @@
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #dce9ef;
+  color: var(--text);
   font: inherit;
   font-size: 14px;
   cursor: pointer;
 }
 .fold-method-menu > button:hover:not(:disabled) {
-  background: #243b49;
+  background: var(--surface);
 }
 .fold-method-menu button:disabled {
   opacity: 0.4;
 }
 .fold-method-menu hr {
   border: 0;
-  border-top: 1px solid #324856;
+  border-top: 1px solid var(--line);
   margin: 9px 0;
 }
 .fold-method-menu .icon-button {
@@ -699,7 +699,7 @@
   color: inherit;
 }
 .fold-method-menu :focus-visible {
-  outline: 2px solid #86d4bd;
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 @media (max-width: 850px) {
@@ -755,17 +755,17 @@
   .fold-controls {
     position: absolute;
     inset: 18% 0 0;
-    background: #101c28;
+    background: var(--surface);
     z-index: 4;
     overflow: auto;
-    border-top: 1px solid #38525e;
+    border-top: 1px solid var(--raised);
     border-radius: 15px 15px 0 0;
     box-shadow: 0 -8px 30px #0005;
   }
   .fold-panel-heading {
     position: sticky;
     top: 0;
-    background: #101c28;
+    background: var(--surface);
     z-index: 1;
   }
   .fold-paper-actions {

@@ -6,6 +6,14 @@
     <meta name="theme-color" content="#0b1220" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>MicroBook Maker</title>
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('microbook-theme') || 'instinct1';
+      } catch (e) {
+        document.documentElement.dataset.theme = 'instinct1';
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

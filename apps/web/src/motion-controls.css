@@ -39,7 +39,7 @@ button.primary:not(:disabled):active,
   top: 16px;
   width: 5px;
   height: 9px;
-  border: solid #102b26;
+  border: solid var(--success-bg);
   border-width: 0 2px 2px 0;
   opacity: 0;
   transform: rotate(45deg) scale(0.72);
