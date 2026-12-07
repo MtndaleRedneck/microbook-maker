@@ -416,7 +416,9 @@ export async function render(
       const ink = document.createElement('style');
       ink.id = 'microbook-print-ink';
       ink.textContent =
-        '.page,.page *{color:#000!important;-webkit-text-fill-color:#000!important;text-shadow:none!important;border-color:#000!important;outline-color:#000!important}.page *:not(img){background-color:transparent!important;background-image:none!important;box-shadow:none!important}';
+        '.page,.page *{color:#000!important;-webkit-text-fill-color:#000!important;text-shadow:none!important;border-color:#000!important;outline-color:#000!important}.page *:not(img){background-color:transparent!important;background-image:none!important;box-shadow:none!important}' +
+        // Scene breaks stay a light gray hairline, clearly distinct from the black chapter rule.
+        '.page hr.scene-break{border-color:#a8a8a8!important}';
       document.head.append(ink);
     });
     await page.evaluate((title) => {
