@@ -49,7 +49,7 @@ export const settingsSchema = z
     foldGaps: z.boolean().default(true),
     foldGapMm: z.number().min(0.5).max(6).default(2.5),
     foldGapEveryRow: z.boolean().default(true),
-    readingOrder: z.enum(['rows', 'quadrants']).default('rows'),
+    readingOrder: z.enum(['rows', 'quadrants', 'columns']).default('rows'),
     pdf: z
       .object({
         cellsPerPage: z.union([z.literal(1), z.literal(2), z.literal(4)]).default(1),

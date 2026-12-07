@@ -219,6 +219,7 @@ export function LayoutControls({ w }: { w: Workspace }) {
                 options={[
                   ['rows', 'Across rows'],
                   ['quadrants', 'By quadrant'],
+                  ...(rich ? [['columns', '2 columns'] as const] : []),
                 ]}
                 onChange={(readingOrder) =>
                   w.edit({

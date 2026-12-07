@@ -316,7 +316,9 @@ export function prepareRichContent(doc: BookDocument, settings: RenderSettings) 
       { ...generated('toc-title', 'Contents', section), kind: 'heading' as const, level: 2 },
       generated(
         'toc-help',
-        'Cells are numbered 1–16, left to right, top to bottom on each printed side.',
+        settings.readingOrder === 'columns'
+          ? 'Cells are numbered 1–2 on each printed side: left column, then right column.'
+          : 'Cells are numbered 1–16, left to right, top to bottom on each printed side.',
         section,
       ),
       ...navigation(options.contentsDepth).map((n, i) => ({

@@ -50,8 +50,14 @@ async function layoutBook(payload: {
   document.head.append(style);
   await document.fonts.ready;
   const margin = (s.marginMm * 96) / 25.4;
-  const cellWidth = booklet ? geometry.width / 0.75 : (816 - margin * 2) / 4;
-  const cellHeight = booklet ? geometry.height / 0.75 : (1056 * 0.997 - margin * 2) / 4;
+  // 'columns' reading order: one row of two full-height columns per side, so the
+  // story flows straight down the left column and into the right one with no
+  // horizontal fold break. Everything else stays on the 4 x 4 grid.
+  const gridCols = !booklet && s.readingOrder === 'columns' ? 2 : 4;
+  const gridRows = !booklet && s.readingOrder === 'columns' ? 1 : 4;
+  const cellsPerSide = gridCols * gridRows;
+  const cellWidth = booklet ? geometry.width / 0.75 : (816 - margin * 2) / gridCols;
+  const cellHeight = booklet ? geometry.height / 0.75 : (1056 * 0.997 - margin * 2) / gridRows;
   // borderMm scales the finished page down and centers it, adding a true paper
   // border without changing pagination, so the sheet count never moves. The
   // PDF page size stays exactly Letter, so printing at 100% lands as-is.
@@ -158,13 +164,13 @@ async function layoutBook(payload: {
       completed: completedBlocks,
       total: selected.length,
       unit: 'blocks',
-      sides: Math.ceil(maps.length / 16),
+      sides: Math.ceil(maps.length / cellsPerSide),
     });
   };
   const slots =
     s.readingOrder === 'quadrants'
       ? [0, 1, 4, 5, 2, 3, 6, 7, 8, 9, 12, 13, 10, 11, 14, 15]
-      : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+      : Array.from({ length: cellsPerSide }, (_, i) => i);
   const makeSheetHeader = () => {
     const element = document.createElement('div');
     element.className = 'sheet-header';
@@ -188,7 +194,7 @@ async function layoutBook(payload: {
   };
   function createCell(index: number) {
     reportProgress();
-    if (booklet || index % 16 === 0) {
+    if (booklet || index % cellsPerSide === 0) {
       page = document.createElement('div');
       page.className = 'page';
       document.body.append(page);
@@ -211,9 +217,9 @@ async function layoutBook(payload: {
         page.append(cellParent);
       }
     }
-    const slot = slots[index % 16];
-    const x = booklet ? 0 : margin + (slot % 4) * cellWidth;
-    const y = booklet ? 0 : margin + Math.floor(slot / 4) * cellHeight;
+    const slot = slots[index % cellsPerSide];
+    const x = booklet ? 0 : margin + (slot % gridCols) * cellWidth;
+    const y = booklet ? 0 : margin + Math.floor(slot / gridCols) * cellHeight;
     const cell = document.createElement('div');
     cell.className = 'cell';
     Object.assign(cell.style, {
@@ -238,19 +244,20 @@ async function layoutBook(payload: {
       page.append(footer);
     }
     if (s.borderStyle !== 'none') {
-      if (slot % 4 < 3) cell.style.borderRight = `1px ${s.borderStyle} black`;
-      if (slot >= 4) cell.style.borderTop = `1px ${s.borderStyle} black`;
+      if (slot % gridCols < gridCols - 1) cell.style.borderRight = `1px ${s.borderStyle} black`;
+      if (slot >= gridCols) cell.style.borderTop = `1px ${s.borderStyle} black`;
     }
     if (s.foldGaps) {
       const verticalGap = `${Math.max(verticalInset, halfFoldGap).toFixed(3)}px`;
       const horizontalGap = `${Math.max(sideInset, halfFoldGap).toFixed(3)}px`;
-      const row = Math.floor(slot / 4);
-      const topGap = s.foldGapEveryRow ? row > 0 : row === 2;
-      const bottomGap = s.foldGapEveryRow ? row < 3 : row === 1;
+      const row = Math.floor(slot / gridCols);
+      const topGap = s.foldGapEveryRow ? row > 0 : row === gridRows - 2;
+      const bottomGap = s.foldGapEveryRow ? row < gridRows - 1 : row === 1;
       if (topGap) cell.style.paddingTop = verticalGap;
       if (bottomGap) cell.style.paddingBottom = verticalGap;
-      if (slot % 4 === 1) cell.style.paddingRight = horizontalGap;
-      if (slot % 4 === 2) cell.style.paddingLeft = horizontalGap;
+      const midCol = gridCols / 2;
+      if (slot % gridCols === midCol - 1) cell.style.paddingRight = horizontalGap;
+      if (slot % gridCols === midCol) cell.style.paddingLeft = horizontalGap;
     }
     const flow = document.createElement('div');
     flow.className = 'flow';
@@ -263,9 +270,9 @@ async function layoutBook(payload: {
     if (tightLines)
       flow.style.height = `calc(100% - ${(tightLines * s.fontSizePx * s.lineHeight).toFixed(3)}px)`;
     cell.dataset.slot = String(slot);
-    const needsSheetHeader = s.rich.sheetHeaders === 'every' && index > 0 && index % 32 === 0;
+    const needsSheetHeader = s.rich.sheetHeaders === 'every' && index > 0 && index % (cellsPerSide * 2) === 0;
     const needsPositionHeader =
-      s.readingOrder === 'quadrants' ? [0, 2, 8, 10].includes(slot) : slot % 4 === 0;
+      s.readingOrder === 'quadrants' ? [0, 2, 8, 10].includes(slot) : slot % gridCols === 0;
     if (needsSheetHeader) {
       const sheetHeader = makeSheetHeader();
       sheetHeaders.set(index, sheetHeader);
@@ -284,7 +291,7 @@ async function layoutBook(payload: {
     maps.push({
       index,
       slot: booklet ? undefined : slot,
-      page: booklet ? index : Math.floor(index / 16),
+      page: booklet ? index : Math.floor(index / cellsPerSide),
       x: (borderX + borderScale * x) * 0.75,
       y: (borderY + borderScale * y) * 0.75,
       width: cellWidth * borderScale * 0.75,
@@ -305,12 +312,12 @@ async function layoutBook(payload: {
     return flows[current];
   }
   function spreadIndices(index: number, count: 2 | 4): number[] | undefined {
-    const slot = slots[index % 16];
-    if (count === 2 && (s.readingOrder === 'quadrants' ? slot % 2 === 1 : slot % 4 === 3)) return;
-    // Four-cell images occupy one physical quadrant, regardless of reading order.
-    if (count === 4 && (slot % 2 !== 0 || Math.floor(slot / 4) % 2 !== 0)) return;
-    const physical = count === 4 ? [slot, slot + 1, slot + 4, slot + 5] : [slot, slot + 1];
-    const base = Math.floor(index / 16) * 16;
+    const slot = slots[index % cellsPerSide];
+    if (count === 2 && (s.readingOrder === 'quadrants' ? slot % 2 === 1 : slot % gridCols === gridCols - 1)) return;
+    // Four-cell images occupy one physical quadrant; the 2-column grid has no 2x2 block.
+    if (count === 4 && (s.readingOrder === 'columns' || slot % 2 !== 0 || Math.floor(slot / gridCols) % 2 !== 0)) return;
+    const physical = count === 4 ? [slot, slot + 1, slot + gridCols, slot + gridCols + 1] : [slot, slot + 1];
+    const base = Math.floor(index / cellsPerSide) * cellsPerSide;
     const indices = physical.map((part) => base + slots.indexOf(part));
     if (indices.some((part) => part < index || maps[part]?.continuationOf !== undefined)) return;
     return indices;
@@ -840,7 +847,8 @@ async function layoutBook(payload: {
         continue;
       }
       if (layout === 'two-cells' || layout === 'four-cells') {
-        const count = layout === 'four-cells' ? 4 : 2;
+        // The 2-column grid has one row, so any wide image spans the full side.
+        const count = layout === 'four-cells' && s.readingOrder !== 'columns' ? 4 : 2;
         // Reserve physical slots without consuming intervening text cells in row order.
         let indices: number[] | undefined;
         for (;;) {
@@ -1182,7 +1190,7 @@ async function layoutBook(payload: {
     node.id = 'destination-' + id;
     destinations[id] = {
       page: cell.page,
-      cell: booklet ? cell.index + 1 : (cell.slot ?? cell.index % 16) + 1,
+      cell: booklet ? cell.index + 1 : (cell.slot ?? cell.index % cellsPerSide) + 1,
       x: (rect.left - bounds.left) * borderScale * 0.75,
       y: (rect.top - bounds.top) * borderScale * 0.75,
     };
@@ -1245,7 +1253,7 @@ async function layoutBook(payload: {
       img.src = canvas.toDataURL('image/png');
       await img.decode();
     }
-  const totalSheets = booklet ? imposeBooklet(maps.length, s).sheets : Math.ceil(maps.length / 32);
+  const totalSheets = booklet ? imposeBooklet(maps.length, s).sheets : Math.ceil(maps.length / (cellsPerSide * 2));
   sheetsValue.textContent = String(booklet ? imposeBooklet(maps.length, s).pageCount : totalSheets);
   if (booklet && s.booklet.assemblyLabels) {
     const imposition = new Map(imposeBooklet(maps.length, s).placements.map((p) => [p.pageNumber, p]));
@@ -1300,7 +1308,7 @@ async function layoutBook(payload: {
       const chapter = before.findLast((b) => b.headingKind === 'chapter');
       const pageLabel = before.findLast((b) => b.pageLabel)?.pageLabel;
       positionHeaders[map.index].textContent =
-        `${side} / ${Math.ceil(maps.length / 32)} · ${percent}%` +
+        `${side} / ${Math.ceil(maps.length / (cellsPerSide * 2))} · ${percent}%` +
         (s.rich.chapterHeaders && chapter ? ' · ' + bookBlockText(chapter) : '') +
         (s.rich.pageReferences === 'headers' && pageLabel ? ' · p. ' + pageLabel : '');
       positionHeaders[map.index].style.overflow = 'hidden';

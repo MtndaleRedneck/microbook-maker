@@ -31,3 +31,8 @@ Running list of changes on top of upstream 2.5.2, newest last.
    the print dialog, and Page margins made his book grow a side. Border
    scales the finished page into the paper instead of shrinking cells, so
    the sheet count never changes and the file prints at 100% as-is.
+9. (this commit) Add a "2 columns" Reading order for folded-sheet Rich mode
+   Why: quadrants/rows split each side into a 4x4 grid with a horizontal fold
+   break mid-sheet; the 2-column option gives each side two full-height
+   columns (one vertical fold, no mid-sheet break) so the story flows
+   straight down the left column and into the right one.
