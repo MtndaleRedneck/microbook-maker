@@ -422,13 +422,13 @@ async function layoutBook(payload: {
       font-size:${s.headingScale}em;
       font-style:italic;
       font-weight:700;
-      line-height:${snapUp(s.headingScale * s.fontSizePx * 1.05)}px;
-      margin:${snap(0.15 * s.fontSizePx)}px 0;
-      padding-bottom:${s.headingRules ? snapUp(0.12 * s.fontSizePx + 0.5) - 0.5 + 'px' : '0'};
+      line-height:1.05;
+      margin:.15em 0;
+      padding-bottom:${s.headingRules ? '.12em' : '0'};
       border-bottom:${s.headingRules ? '.5px solid #000' : '0'};
     }
-    .heading-chapter {font-size:${s.chapterHeadingScale}em;line-height:${snapUp(s.chapterHeadingScale * s.fontSizePx * 1.05)}px;margin:${snap(s.chapterHeadingGapEm * s.fontSizePx)}px 0;font-style:${s.chapterHeadingStyle === 'upright' ? 'normal' : 'italic'}}
-    .heading-part {font-size:${s.partHeadingScale}em;line-height:${snapUp(s.partHeadingScale * s.fontSizePx * 1.05)}px;margin:${snap(s.partHeadingGapEm * s.fontSizePx)}px 0;font-style:${s.partHeadingStyle === 'upright' ? 'normal' : 'italic'}}
+    .heading-chapter {font-size:${s.chapterHeadingScale}em;margin:${s.chapterHeadingGapEm}em 0;font-style:${s.chapterHeadingStyle === 'upright' ? 'normal' : 'italic'}}
+    .heading-part {font-size:${s.partHeadingScale}em;margin:${s.partHeadingGapEm}em 0;font-style:${s.partHeadingStyle === 'upright' ? 'normal' : 'italic'}}
     .literary-heading .heading-label {
       display:block;
       font-family:${fontStack};
@@ -437,8 +437,8 @@ async function layoutBook(payload: {
       font-weight:400;
       font-variant-caps:small-caps;
       letter-spacing:.12em;
-      line-height:${snapUp(0.6 * s.headingScale * s.fontSizePx * 1.25)}px;
-      margin-bottom:${snap(0.1 * s.headingScale * s.fontSizePx)}px;
+      line-height:1.25;
+      margin-bottom:.1em;
     }
     .literary-heading .heading-title {display:block}
     .cell-position {float:left;width:auto;max-width:45%;overflow:hidden;text-overflow:ellipsis;height:${s.fontSizePx * s.lineHeight}px;margin-right:.4em;font-size:1em;font-style:italic;line-height:${s.lineHeight};text-align:left;text-align-last:left;white-space:nowrap;color:#000;font-variant-numeric:tabular-nums}
@@ -1111,6 +1111,9 @@ async function layoutBook(payload: {
       flow.append(marker);
     }
     flow.append(original);
+    // Headings keep Dovi's own spacing; only leftover space goes under them so the
+    // text after rejoins the line grid.
+    if (original.classList.contains('literary-heading')) snapBlockToGrid(original);
     if (
       block.kind === 'heading' &&
       original.getBoundingClientRect().bottom +

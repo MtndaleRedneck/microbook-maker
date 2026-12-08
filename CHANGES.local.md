@@ -76,3 +76,7 @@ Running list of changes on top of upstream 2.5.2, newest last.
 - Basic/Rich switch hidden (Rich only); a book already stuck in Basic still shows a Switch to Rich button.
 - Number fields: native spinner column removed so the number and its unit read as one field.
 - Each section in the preview has an "Edit section" button that opens Contents at that section, scrolled into view and highlighted, so it can be unticked.
+
+## 2026-12-08b Chapter headings back to upstream spacing
+
+- The baseline-grid change (611f756) also snapped chapter/part heading line heights, margins, the rule padding and the number label to whole body lines. At 6.5 px text that made every heading line box one or two full body lines tall, so the chapter number floated high and the rule sat low. Heading CSS is back to upstream (line-height 1.05, margin .15em, rule padding .12em, label line-height 1.25); only the leftover space is added under the heading so following text stays on the line grid.
