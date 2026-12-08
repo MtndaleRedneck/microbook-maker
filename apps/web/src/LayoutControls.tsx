@@ -61,26 +61,13 @@ export function LayoutControls({ w }: { w: Workspace }) {
   );
   return (
     <div className="layout-controls">
-      <div
-        className="segments mode-control"
-        aria-label="Rendering mode"
-        title={
-          pdf
-            ? 'PDF pages keep their original layout. Basic and Rich apply only to text and EPUB books.'
-            : undefined
-        }
-      >
-        {(['classic', 'book'] as const).map((m) => (
-          <button
-            key={m}
-            aria-pressed={!pdf && w.mode === m}
-            disabled={w.busy || pdf}
-            onClick={() => w.switchMode(m)}
-          >
-            {modeLabels[m]}
+      {!pdf && w.mode === 'classic' && (
+        <div className="segments mode-control" aria-label="Rendering mode">
+          <button disabled={w.busy} onClick={() => w.switchMode('book')}>
+            Switch to Rich
           </button>
-        ))}
-      </div>
+        </div>
+      )}
       {pdf && <small className="pdf-mode-label">PDF pages</small>}
       <fieldset disabled={!!w.kept}>
         {rich && (

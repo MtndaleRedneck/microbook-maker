@@ -132,6 +132,17 @@ export function useWorkspace() {
     setSelectedSectionId(undefined);
     setSelectedSectionCell(undefined);
   }, [doc?.id]);
+  const editSection = (id: string) => {
+    if (!doc) return;
+    jumpSection(id);
+    prefs.patch({ sidebarTab: 'contents', sidebarOpen: true });
+    const reveal = (tries: number) => {
+      const row = document.querySelector(`.contents-row[data-section-id="${CSS.escape(id)}"]`);
+      if (row) row.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      else if (tries > 0) setTimeout(() => reveal(tries - 1), 80);
+    };
+    setTimeout(() => reveal(15), 60);
+  };
   const openImages = (id?: string) => {
     if (!doc) return;
     if (id) selectImage(id);
@@ -880,6 +891,7 @@ export function useWorkspace() {
     setMobileOpen,
     imageButton,
     setTab,
+    editSection,
     actualZoom,
     setActualZoom,
     dragging,

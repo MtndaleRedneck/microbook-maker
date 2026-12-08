@@ -30,6 +30,14 @@ const FoldingSimulator = lazy(() =>
   import('./folding/FoldingSimulator').then((m) => ({ default: m.FoldingSimulator })),
 );
 const Preview = lazy(() => import('./Preview').then((m) => ({ default: m.Preview })));
+// Zoom moves between whole multiples of 25%. Fit-to-width is rarely a round
+// number (for example 149%), so the first click lands on the next round step.
+function stepZoom(current: number, direction: 1 | -1) {
+  const k = current / 0.25;
+  const next = direction === 1 ? Math.floor(k + 0.04) + 1 : Math.ceil(k - 0.04) - 1;
+  return Math.min(5, Math.max(0.25, next * 0.25));
+}
+
 export default function App() {
   const w = useWorkspace();
   const [bookletView, setBookletView] = useState<'reading' | 'print'>('reading');
@@ -107,6 +115,7 @@ export default function App() {
       selectedSectionId={w.selectedSectionId}
       selectedSectionCell={w.selectedSectionCell}
       onImage={w.openImages}
+      onSection={w.editSection}
       imageLabels={Object.fromEntries(w.imageEntries.map((entry, i) => [entry.block.id, i + 1]))}
       query={w.docPrefs?.search || ''}
       findOpen={findOpen}
@@ -415,7 +424,7 @@ export default function App() {
                   label="Zoom out"
                   disabled={!w.preview || w.actualZoom <= 0.25}
                   onClick={() =>
-                    w.prefs.patch({ zoomMode: 'custom', zoom: Math.max(0.25, w.actualZoom - 0.25) })
+                    w.prefs.patch({ zoomMode: 'custom', zoom: stepZoom(w.actualZoom, -1) })
                   }
                 >
                   <Minus size={15} />
@@ -434,7 +443,7 @@ export default function App() {
                   label="Zoom in"
                   disabled={!w.preview || w.actualZoom >= 5}
                   onClick={() =>
-                    w.prefs.patch({ zoomMode: 'custom', zoom: Math.min(5, w.actualZoom + 0.25) })
+                    w.prefs.patch({ zoomMode: 'custom', zoom: stepZoom(w.actualZoom, 1) })
                   }
                 >
                   <Plus size={15} />

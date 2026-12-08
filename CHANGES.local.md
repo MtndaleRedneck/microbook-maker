@@ -69,3 +69,10 @@ Running list of changes on top of upstream 2.5.2, newest last.
 - Theme selector in the top bar switches the whole site between three looks; the choice is remembered per device and applied before first paint. Instinct 1 is the default.
 - Instinct 1: dark gray with a sage accent, ombre on the primary button only. Instinct 2: Paper Teal, a light theme. Tab: darker graphite with sage, tighter radii and smaller controls (38px buttons on desktop, 44px on phones), thin rim light on cards.
 - The full palette across all stylesheets (including the folding simulator) is remapped to semantic variables, so every panel, dialog and menu follows the active look. The paper preview stays white.
+
+## 2026-12-08 Video feedback fixes
+
+- Zoom buttons step between whole multiples of 25% (fit-to-width is rarely round, e.g. 149%, which made steps 124/149/174).
+- Basic/Rich switch hidden (Rich only); a book already stuck in Basic still shows a Switch to Rich button.
+- Number fields: native spinner column removed so the number and its unit read as one field.
+- Each section in the preview has an "Edit section" button that opens Contents at that section, scrolled into view and highlighted, so it can be unticked.

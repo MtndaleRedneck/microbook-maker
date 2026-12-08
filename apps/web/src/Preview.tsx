@@ -33,6 +33,7 @@ type Props = {
   selectedSectionId?: string;
   selectedSectionCell?: number;
   onImage: (id: string) => void;
+  onSection?: (id: string) => void;
   imageLabels?: Record<string, number>;
   jump?: {
     id: string;
@@ -189,6 +190,15 @@ export function Preview(props: Props) {
         width: `${(region.width / pageWidth) * 100}%`,
         height: `${(region.height / pageHeight) * 100}%`,
       });
+      if (!fallback) {
+        const edit = document.createElement('button');
+        edit.type = 'button';
+        edit.className = 'section-edit';
+        edit.textContent = 'Edit section';
+        edit.setAttribute('aria-label', 'Edit this section in Contents');
+        edit.onclick = () => live.current.onSection?.(sectionId);
+        hit.append(edit);
+      }
       layer.append(hit);
     };
     const overlays = () => {
