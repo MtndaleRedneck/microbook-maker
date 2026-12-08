@@ -80,3 +80,4 @@ Running list of changes on top of upstream 2.5.2, newest last.
 ## 2026-12-08b Chapter headings back to upstream spacing
 
 - The baseline-grid change (611f756) also snapped chapter/part heading line heights, margins, the rule padding and the number label to whole body lines. At 6.5 px text that made every heading line box one or two full body lines tall, so the chapter number floated high and the rule sat low. Heading CSS is back to upstream (line-height 1.05, margin .15em, rule padding .12em, label line-height 1.25).
+- Section click regions: one per run of a section in each cell, so a section that continues into other columns/pages is clickable in all of them.

@@ -1249,34 +1249,61 @@ async function layoutBook(payload: {
   }
   const sectionRegions: NonNullable<RenderResult['sectionRegions']> = [];
   const sectionByBlock = new Map(selected.map((block) => [block.id, block.sectionId]));
-  const locatedSections = new Set<string>();
   const pageNodes = Array.from(document.querySelectorAll<HTMLElement>('.page'));
+  // One clickable region for every unbroken run of a section inside a cell, so a
+  // section that continues into other columns or pages is clickable in all of them.
+  type Run = {
+    sectionId: string;
+    page: HTMLElement;
+    cell: HTMLElement;
+    left: number;
+    top: number;
+    right: number;
+    bottom: number;
+  };
+  let run: Run | undefined;
+  const closeRun = () => {
+    if (!run) return;
+    const bounds = run.page.getBoundingClientRect();
+    const cellBounds = run.cell.getBoundingClientRect();
+    sectionRegions.push({
+      sectionId: run.sectionId,
+      page: pageNodes.indexOf(run.page),
+      x: (run.left - bounds.left) * borderScale * 0.75,
+      y: (run.top - bounds.top) * borderScale * 0.75,
+      width: (run.right - run.left) * borderScale * 0.75,
+      height: (Math.min(run.bottom, cellBounds.bottom) - run.top) * borderScale * 0.75,
+    });
+    run = undefined;
+  };
   for (const node of document.querySelectorAll<HTMLElement>('[data-block]')) {
     const sectionId = sectionByBlock.get(node.dataset.block || '');
-    if (!sectionId || locatedSections.has(sectionId)) continue;
     const page = node.closest<HTMLElement>('.page');
     const cellNode = node.closest<HTMLElement>('.cell');
-    if (!page || !cellNode) continue;
-    const rect = node.getBoundingClientRect();
-    const bounds = page.getBoundingClientRect();
-    const cellBounds = cellNode.getBoundingClientRect();
-    const cellBlocks = Array.from(cellNode.querySelectorAll<HTMLElement>('[data-block]'));
-    const first = cellBlocks.indexOf(node);
-    let bottom = rect.bottom;
-    for (const block of cellBlocks.slice(first + 1)) {
-      if (sectionByBlock.get(block.dataset.block || '') !== sectionId) break;
-      bottom = Math.max(bottom, block.getBoundingClientRect().bottom);
+    if (!sectionId || !page || !cellNode) {
+      closeRun();
+      continue;
     }
-    sectionRegions.push({
-      sectionId,
-      page: pageNodes.indexOf(page),
-      x: (rect.left - bounds.left) * borderScale * 0.75,
-      y: (rect.top - bounds.top) * borderScale * 0.75,
-      width: rect.width * borderScale * 0.75,
-      height: (Math.min(bottom, cellBounds.bottom) - rect.top) * borderScale * 0.75,
-    });
-    locatedSections.add(sectionId);
+    const rect = node.getBoundingClientRect();
+    if (run && run.sectionId === sectionId && run.cell === cellNode) {
+      run.left = Math.min(run.left, rect.left);
+      run.right = Math.max(run.right, rect.right);
+      run.top = Math.min(run.top, rect.top);
+      run.bottom = Math.max(run.bottom, rect.bottom);
+    } else {
+      closeRun();
+      run = {
+        sectionId,
+        page,
+        cell: cellNode,
+        left: rect.left,
+        top: rect.top,
+        right: rect.right,
+        bottom: rect.bottom,
+      };
+    }
   }
+  closeRun();
   const printLocation = (id: string) => {
     const d = destinations[id];
     return d
