@@ -190,15 +190,6 @@ export function Preview(props: Props) {
         width: `${(region.width / pageWidth) * 100}%`,
         height: `${(region.height / pageHeight) * 100}%`,
       });
-      if (!fallback) {
-        const edit = document.createElement('button');
-        edit.type = 'button';
-        edit.className = 'section-edit';
-        edit.textContent = 'Edit section';
-        edit.setAttribute('aria-label', 'Edit this section in Contents');
-        edit.onclick = () => live.current.onSection?.(sectionId);
-        hit.append(edit);
-      }
       layer.append(hit);
     };
     const overlays = () => {
@@ -262,6 +253,42 @@ export function Preview(props: Props) {
         )
           addSectionHit(layer, selectedCell, live.current.selectedSectionId, true);
         page.div.append(layer);
+        // Show the Edit section button only for the section under the pointer,
+        // so it never sits on top of text or a chapter number while reading.
+        const hovered = (event: MouseEvent) => {
+          let best: HTMLElement | undefined;
+          let bestArea = Infinity;
+          layer.querySelectorAll<HTMLElement>('.section-hit:not(.fallback)').forEach((hit) => {
+            const r = hit.getBoundingClientRect();
+            if (
+              event.clientX >= r.left &&
+              event.clientX <= r.right &&
+              event.clientY >= r.top &&
+              event.clientY <= r.bottom &&
+              r.width * r.height < bestArea
+            ) {
+              best = hit;
+              bestArea = r.width * r.height;
+            }
+          });
+          layer
+            .querySelectorAll<HTMLElement>('.section-hit.hover')
+            .forEach((hit) => hit !== best && hit.classList.remove('hover'));
+          best?.classList.add('hover');
+        };
+        page.div.addEventListener('mousemove', hovered);
+        page.div.addEventListener('click', (event) => {
+          const target = event.target as HTMLElement;
+          if (target.closest('a, button, .image-hit')) return;
+          if (!window.getSelection()?.isCollapsed) return;
+          const current = layer.querySelector<HTMLElement>('.section-hit.hover');
+          hovered(event);
+          const hit = layer.querySelector<HTMLElement>('.section-hit.hover') || current;
+          if (hit?.dataset.sectionId) live.current.onSection?.(hit.dataset.sectionId);
+        });
+        page.div.addEventListener('mouseleave', () =>
+          layer.querySelectorAll('.section-hit.hover').forEach((hit) => hit.classList.remove('hover')),
+        );
       }
     };
     events.on('pagesinit', () => {

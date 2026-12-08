@@ -1113,7 +1113,6 @@ async function layoutBook(payload: {
     flow.append(original);
     // Headings keep Dovi's own spacing; only leftover space goes under them so the
     // text after rejoins the line grid.
-    if (original.classList.contains('literary-heading')) snapBlockToGrid(original);
     if (
       block.kind === 'heading' &&
       original.getBoundingClientRect().bottom +
