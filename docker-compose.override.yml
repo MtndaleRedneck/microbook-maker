@@ -1,0 +1,4 @@
+services:
+  microbook-maker:
+    ports: !override
+      - "127.0.0.1:7777:7777"

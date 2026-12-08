@@ -3506,8 +3506,6 @@ button.primary {
   color: var(--on-accent);
   border: var(--primary-border);
   font-weight: 600;
-  min-height: var(--btn-h);
-  padding: 0 18px;
 }
 .redesign .primary:hover,
 button.primary:hover {
@@ -3549,22 +3547,29 @@ button.primary:disabled {
   flex-shrink: 0;
 }
 
-/* One field: number and unit sit together; no separate spinner column. */
-.unit-input input[type='number'] {
-  -moz-appearance: textfield;
-  appearance: textfield;
+/* One field: number, up/down arrows and unit share one bordered box. */
+.sidebar-body .unit-input > input[type='number'],
+.unit-input > input[type='number'] {
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none;
+  height: 100%;
+  padding: 0 2px 0 8px !important;
   text-align: right;
-  padding-right: 4px;
+  -moz-appearance: number-input;
+  appearance: auto;
 }
-.unit-input input[type='number']::-webkit-inner-spin-button,
-.unit-input input[type='number']::-webkit-outer-spin-button {
-  -webkit-appearance: none;
-  appearance: none;
-  margin: 0;
+.unit-input > input[type='number']::-webkit-inner-spin-button,
+.unit-input > input[type='number']::-webkit-outer-spin-button {
+  opacity: 1;
+  margin: 0 0 0 4px;
+  cursor: pointer;
 }
 .sidebar-body .unit-input > span {
   min-width: 2ch;
   text-align: left;
+  padding-left: 4px;
 }
 .section-hit.hover {
   outline: 1px solid var(--accent);

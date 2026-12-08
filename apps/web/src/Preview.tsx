@@ -277,7 +277,17 @@ export function Preview(props: Props) {
           best?.classList.add('hover');
         };
         page.div.addEventListener('mousemove', hovered);
-        page.div.addEventListener('click', (event) => {
+        // pdf.js moves a helper element under the pointer on every press, so the
+        // browser sometimes drops the click. Detect press + release ourselves.
+        let down: { x: number; y: number } | undefined;
+        page.div.addEventListener('mousedown', (event) => {
+          down = event.button === 0 ? { x: event.clientX, y: event.clientY } : undefined;
+        });
+        page.div.addEventListener('mouseup', (event) => {
+          const start = down;
+          down = undefined;
+          if (!start || event.button !== 0) return;
+          if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 4) return;
           const target = event.target as HTMLElement;
           if (target.closest('a, button, .image-hit')) return;
           if (!window.getSelection()?.isCollapsed) return;
@@ -441,6 +451,17 @@ export function Preview(props: Props) {
           destArray: [null, { name: 'XYZ' }, c.x, pageHeight - c.y, null],
         });
     }
+    // A custom zoom a hair wider than the window (150% against a 149.4% fit)
+    // should not grow a bottom scrollbar for a few pixels.
+    const slack = () =>
+      window.requestAnimationFrame(() => {
+        const box = holder.current;
+        if (!box) return;
+        box.style.overflowX = '';
+        const over = box.scrollWidth - box.clientWidth;
+        if (over > 0 && over <= 40) box.style.overflowX = 'hidden';
+      });
+    slack();
     viewer.update();
     if (props.loadingMode === 'all') preloadPages.current(viewer.pagesCount, true);
     else if (props.loadingMode === 'smooth') preloadPages.current(PREVIEW_PAGE_BATCH, true);
@@ -448,6 +469,7 @@ export function Preview(props: Props) {
     window.cancelAnimationFrame(revealFrame.current || 0);
     revealFrame.current = window.requestAnimationFrame(() => revealReady.current());
     const resize = new ResizeObserver(() => {
+      slack();
       if (props.zoomMode === 'fit') {
         const p = lastPosition.current;
         viewer.currentScaleValue = 'page-width';

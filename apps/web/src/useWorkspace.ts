@@ -134,6 +134,11 @@ export function useWorkspace() {
   }, [doc?.id]);
   const editSection = (id: string) => {
     if (!doc) return;
+    if (id === selectedSectionId) {
+      setSelectedSectionId(undefined);
+      setSelectedSectionCell(undefined);
+      return;
+    }
     jumpSection(id);
     prefs.patch({ sidebarTab: 'contents', sidebarOpen: true });
     const reveal = (tries: number) => {
