@@ -40,6 +40,18 @@ function stepZoom(current: number, direction: 1 | -1) {
 
 export default function App() {
   const w = useWorkspace();
+  const clearSection = w.clearSection;
+  const hasSection = !!w.selectedSectionId;
+  useEffect(() => {
+    if (!hasSection) return;
+    const away = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (target?.closest?.(".section-hit, .contents-row")) return;
+      clearSection();
+    };
+    document.addEventListener("pointerdown", away, true);
+    return () => document.removeEventListener("pointerdown", away, true);
+  }, [hasSection, clearSection]);
   const [bookletView, setBookletView] = useState<'reading' | 'print'>('reading');
   const readingBooklet = bookletView === 'reading' && !!w.preview?.result?.booklet;
   const [foldingOpen, setFoldingOpen] = useState(false);

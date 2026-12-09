@@ -859,7 +859,12 @@ export function useWorkspace() {
       prefs.patch({ sidebarTab: 'books' });
     }
   }, []);
+  const clearSection = () => {
+    setSelectedSectionId(undefined);
+    setSelectedSectionCell(undefined);
+  };
   return {
+    clearSection,
     prefs,
     input,
     doc,
