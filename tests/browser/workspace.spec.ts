@@ -261,6 +261,7 @@ test('Rich heading controls persist without affecting Basic defaults', async ({ 
   await page.goto('/');
   await upload(page, 'publisher-alternatives.epub');
   await ready(page);
+  await page.getByText('Page headers', { exact: true }).click();
   await page.getByLabel('Position headers', { exact: true }).uncheck();
   await page.getByText('Headings', { exact: true }).click();
   await page.getByLabel('Chapter size', { exact: true }).fill('0.95');

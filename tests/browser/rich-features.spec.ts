@@ -141,7 +141,7 @@ test('optional Rich formatting renders, reverts, and preserves PDF text', async 
     .getByLabel('Import book', { exact: true })
     .setInputFiles({ name: 'features.epub', mimeType: 'application/epub+zip', buffer: richFixture() });
   const original = await ready(page, request);
-  await page.getByText('Navigation & references', { exact: true }).click();
+  await page.getByText('Page headers', { exact: true }).click();
   await page.getByLabel('Chapter names in mini headers', { exact: true }).check();
   await expect(page.getByRole('button', { name: 'Revert changes', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Revert changes', exact: true }).click();

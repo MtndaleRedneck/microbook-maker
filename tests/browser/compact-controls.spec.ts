@@ -247,7 +247,7 @@ test('compact sidebar aligns accordions, keeps font on one line and exposes opti
   await expect(page.getByLabel('Wrap printed contents titles')).not.toBeChecked();
   await page.getByLabel('Wrap printed contents titles').check();
   await expect(page.getByRole('button', { name: 'Apply', exact: true })).toBeEnabled();
-  await page.getByText('Navigation & references', { exact: true }).click();
+  await page.getByText('Page headers', { exact: true }).click();
   await expect(page.getByRole('combobox', { name: 'Sheet headers', exact: true })).toHaveText('Every sheet');
   await expect(page.getByLabel('Print date', { exact: true })).toBeChecked();
   await page.getByLabel('Print date', { exact: true }).uncheck();

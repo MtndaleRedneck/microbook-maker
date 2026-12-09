@@ -6,7 +6,7 @@ export function RichFeatures({
   group,
 }: {
   w: Workspace;
-  group: 'navigation' | 'references' | 'passages' | 'headings' | 'images';
+  group: 'navigation' | 'headers' | 'references' | 'passages' | 'headings' | 'images';
 }) {
   const s = richFeaturesSchema.parse((w.kept?.settings || w.draft).rich || {});
   const edit = (change: Partial<Features>) => w.edit({ rich: { ...s, ...change } });
@@ -62,15 +62,6 @@ export function RichFeatures({
           ['chapters', 'Parts and chapters'],
           ['all', 'All sections'],
         ])}
-        {(w.kept?.settings || w.draft).printFormat !== 'booklet' &&
-          select('sheetHeaders', 'Sheet headers', [
-            ['every', 'Every sheet'],
-            ['first', 'First sheet only'],
-            ['off', 'Off'],
-          ])}
-        {check('printDate', 'Print date')}
-        {(w.kept?.settings || w.draft).printFormat !== 'booklet' &&
-          check('chapterHeaders', 'Chapter names in mini headers')}
         {select('pageReferences', 'Original page references', [
           ['off', 'Off'],
           ['headers', 'Mini headers'],
@@ -79,6 +70,31 @@ export function RichFeatures({
         {!w.doc?.pageList?.length && !w.doc?.blocks.some((b) => b.pageLabel) && (
           <small>No original page markers supplied by this book.</small>
         )}
+      </details>
+    );
+  if (group === 'headers')
+    return (
+      <details>
+        <summary>Page headers</summary>
+        {(w.kept?.settings || w.draft).printFormat !== 'booklet' && (
+          <label className="check-field">
+            <span>Position headers</span>
+            <input
+              type="checkbox"
+              checked={!!(w.kept?.settings || w.draft).positionHeaders}
+              onChange={(e) => w.edit({ positionHeaders: e.target.checked })}
+            />
+          </label>
+        )}
+        {(w.kept?.settings || w.draft).printFormat !== 'booklet' &&
+          select('sheetHeaders', 'Sheet headers', [
+            ['every', 'Every sheet'],
+            ['first', 'First sheet only'],
+            ['off', 'Off'],
+          ])}
+        {(w.kept?.settings || w.draft).printFormat !== 'booklet' &&
+          check('chapterHeaders', 'Chapter names in mini headers')}
+        {check('printDate', 'Print date')}
       </details>
     );
   if (group === 'references')
