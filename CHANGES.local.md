@@ -88,3 +88,6 @@ Running list of changes on top of upstream 2.5.2, newest last.
 - Zoom 125/150/175: no bottom scrollbar when the page is under 40px wider than the window (Preview.tsx).
 - Clicking a selected section again deselects it. Press/release detection replaces click because pdf.js made every second click vanish (Preview.tsx, useWorkspace.ts).
 - Rollback: tag/image pre-uifix2-20261208.
+
+## 2026-12-08 evening
+- Dark only: removed the light theme and the theme switcher, forced color-scheme dark (App.tsx, style.css, index.html). Spinner arrows muted. Rollback: tag/image pre-darkonly-20261208.

@@ -81,41 +81,6 @@
     --input-h: 44px;
   }
 }
-[data-theme="instinct2"] {
-  --font-stack: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --page: #F6F4EF;
-  --surface: #FFFFFF;
-  --raised: #EDEAE2;
-  --line: #D6D1C4;
-  --field: #FFFFFF;
-  --input-border: #7D7767;
-  --text: #1B1F23;
-  --muted: #59606A;
-  --accent: #0B6E6E;
-  --accent-strong: #095A5A;
-  --accent-soft: color-mix(in srgb, #0B6E6E 10%, transparent);
-  --accent-faint: color-mix(in srgb, #0B6E6E 5%, transparent);
-  --accent-ring: color-mix(in srgb, #0B6E6E 35%, transparent);
-  --on-accent: #FFFFFF;
-  --error: #B3261E;
-  --error-bg: #FBE9E7;
-  --warn: #8A6D1F;
-  --warn-bg: #F5ECD7;
-  --warn-soft: color-mix(in srgb, #8A6D1F 50%, transparent);
-  --success: #0B6E6E;
-  --success-bg: #E3EFEC;
-  --r-control: 8px;
-  --r-card: 12px;
-  --r-small: 8px;
-  --btn-h: 44px;
-  --input-h: 44px;
-  --primary-bg: #0B6E6E;
-  --primary-bg-hover: #095A5A;
-  --primary-disabled-bg: #B9C9C8;
-  --primary-border: 1px solid transparent;
-  --card-rim: none;
-  color-scheme: light;
-}
 * {
   box-sizing: border-box;
 }
@@ -3578,4 +3543,18 @@ button.primary:disabled {
 }
 .image-overlays {
   cursor: pointer;
+}
+
+/* Dark only: native controls (spinners, scrollbars, menus) never render light. */
+:root,
+html:root,
+body,
+.commentPopup,
+:is(.annotationLayer, .annotationEditorLayer) .annotationCommentButton {
+  color-scheme: dark !important;
+}
+.unit-input > input[type='number']::-webkit-inner-spin-button,
+.unit-input > input[type='number']::-webkit-outer-spin-button {
+  opacity: 0.45;
+  filter: brightness(0.55) contrast(0.9);
 }

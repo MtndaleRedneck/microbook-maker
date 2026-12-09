@@ -43,20 +43,15 @@ export default function App() {
   const [bookletView, setBookletView] = useState<'reading' | 'print'>('reading');
   const readingBooklet = bookletView === 'reading' && !!w.preview?.result?.booklet;
   const [foldingOpen, setFoldingOpen] = useState(false);
-  const [theme, setTheme] = useState(
-    () => localStorage.getItem('microbook-theme') || 'instinct1',
-  );
+  // Dark only: one theme, no light mode, no switcher.
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    localStorage.setItem('microbook-theme', theme);
-    const meta = document.querySelector('meta[name="theme-color"]');
-    const colors: Record<string, string> = {
-      instinct1: '#222328',
-      instinct2: '#F6F4EF',
-      tab: '#121315',
-    };
-    if (meta) meta.setAttribute('content', colors[theme] || '#222328');
-  }, [theme]);
+    document.documentElement.dataset.theme = 'instinct1';
+    try {
+      localStorage.removeItem('microbook-theme');
+    } catch {
+      /* ignore */
+    }
+  }, []);
   const foldingButton = useRef<HTMLButtonElement>(null);
   const [narrow, setNarrow] = useState(() => matchMedia('(max-width:959px)').matches);
   const [findOpen, setFindOpen] = useState(false);
@@ -195,16 +190,6 @@ export default function App() {
           </span>
         )}
         <div className="header-actions">
-          <select
-            className="theme-select"
-            aria-label="Site theme"
-            value={theme}
-            onChange={(e) => setTheme(e.target.value)}
-          >
-            <option value="instinct1">Instinct 1</option>
-            <option value="instinct2">Instinct 2</option>
-            <option value="tab">Tab</option>
-          </select>
           <PrintTips booklet={!!w.preview?.result?.booklet} />
           <button
             ref={foldingButton}
