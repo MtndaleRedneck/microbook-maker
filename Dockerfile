@@ -16,6 +16,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
 
 FROM engine-${TARGETARCH} AS engine
+USER root
+# Extra open-license print fonts (see docs/FONTS.md).
+RUN apt-get update && apt-get install -y --no-install-recommends fontconfig fonts-sil-charis fonts-linuxlibertine fonts-atkinson-hyperlegible fonts-adobe-sourcesans3 && rm -rf /var/lib/apt/lists/*
 
 FROM engine AS build
 WORKDIR /workspace

@@ -29,7 +29,31 @@ export const fonts = [
   ['dejavu-sans', 'DejaVu Sans'],
   ['dejavu-serif', 'DejaVu Serif'],
   ['dejavu-sans-mono', 'DejaVu Sans Mono'],
+  ['charis-sil', 'Charis SIL'],
+  ['linux-libertine', 'Linux Libertine'],
+  ['atkinson-hyperlegible', 'Atkinson Hyperlegible'],
+  ['source-sans-3', 'Source Sans 3'],
 ] as const;
+// Retired from the font picker (they print worse at tiny sizes). Still valid so saved
+// settings keep working; the picker shows one only while a book is using it.
+export const retiredFonts: readonly string[] = [
+  "courier-new",
+  "dejavu-sans",
+  "dejavu-serif",
+  "dejavu-sans-mono",
+];
+const pickerOrder = [
+  "arial",
+  "atkinson-hyperlegible",
+  "source-sans-3",
+  "charis-sil",
+  "linux-libertine",
+  "times-new-roman",
+];
+export const pickerFonts = (current?: string) =>
+  [...pickerOrder, ...(current && retiredFonts.includes(current) ? [current] : [])].map(
+    (key) => fonts.find((f) => f[0] === key)!,
+  );
 export const fontStacks: Record<string, string> = {
   arial: 'Arial, Arimo, sans-serif',
   'times-new-roman': '"Times New Roman", Tinos, serif',
@@ -37,6 +61,10 @@ export const fontStacks: Record<string, string> = {
   'dejavu-sans': '"DejaVu Sans", sans-serif',
   'dejavu-serif': '"DejaVu Serif", serif',
   'dejavu-sans-mono': '"DejaVu Sans Mono", monospace',
+  'charis-sil': '"Charis SIL", "Times New Roman", Tinos, serif',
+  'linux-libertine': '"Linux Libertine O", "Times New Roman", Tinos, serif',
+  'atkinson-hyperlegible': '"Atkinson Hyperlegible", Arial, Arimo, sans-serif',
+  'source-sans-3': '"Source Sans 3", Arial, Arimo, sans-serif',
 };
 export const settingsSchema = z
   .object({

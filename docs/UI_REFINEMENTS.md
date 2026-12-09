@@ -97,3 +97,7 @@ Candidate image: `sha256:75e097e22c7179ebbaa4e2941d41eb2e9537cc9944b0ffbc5ca9f86
 ## Page headers section
 
 The header options now sit together in one **Page headers** section in Rich mode, right after Navigation & references: Position headers, Sheet headers, Chapter names in mini headers, and Print date. Setting keys, defaults, and booklet visibility are unchanged; Basic and PDF modes are unchanged.
+
+## Fonts
+
+The font picker lists six fonts: Arial (default), Atkinson Hyperlegible, Source Sans 3, Charis SIL, Linux Libertine and Times New Roman. Courier New and the three DejaVu fonts were dropped from the picker because they cost 13 to 35 percent of words per sheet. They stay valid so saved books still render. Details and licenses are in docs/FONTS.md.

@@ -48,6 +48,10 @@ export async function render(
       'dejavu-sans': 'DejaVu Sans',
       'dejavu-serif': 'DejaVu Serif',
       'dejavu-sans-mono': 'DejaVu Sans Mono',
+      'charis-sil': 'Charis SIL',
+      'linux-libertine': 'Linux Libertine O',
+      'atkinson-hyperlegible': 'Atkinson Hyperlegible',
+      'source-sans-3': 'Source Sans 3',
     } as Record<string, string>
   )[settings.fontFamily];
   const faceCss: string[] = [];

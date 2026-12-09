@@ -2,7 +2,7 @@ import { PdfControls } from './PdfControls';
 import { version } from '../../../package.json';
 import { useRef } from 'react';
 import { Download, RotateCcw, Upload } from 'lucide-react';
-import { defaultSettings, fonts, modeLabels, settingsSchema, type RenderSettings } from '@microbook/core';
+import { defaultSettings, modeLabels, pickerFonts, settingsSchema, type RenderSettings } from '@microbook/core';
 import { Dropdown } from './ui';
 import { HeadingDetection } from './HeadingDetection';
 import { RichFeatures } from './RichFeatures';
@@ -193,7 +193,7 @@ export function LayoutControls({ w }: { w: Workspace }) {
               <Dropdown
                 label="Print font"
                 value={s.fontFamily}
-                options={fonts}
+                options={pickerFonts(s.fontFamily)}
                 onChange={(fontFamily) => w.edit({ fontFamily })}
               />
             </label>
