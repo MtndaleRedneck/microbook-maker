@@ -27,6 +27,12 @@ const guide = [
     why: 'A sturdy book serif made for small print on ordinary printers. The thick strokes and sturdy serifs hold up where classic book serifs go thin. Pick it for a traditional printed-book look.',
     words: 'About 3% fewer words per sheet than Arial',
   },
+  {
+    name: 'Arial',
+    tag: 'Familiar',
+    why: 'The original stock default, rendered with the metrically compatible Arimo font. Keep it if you prefer the familiar compact sans-serif look.',
+    words: 'Baseline for the sheet-density comparisons',
+  },
 ];
 
 export function FontGuide() {
@@ -45,7 +51,7 @@ export function FontGuide() {
             <div>
               <Dialog.Title>Print fonts</Dialog.Title>
               <Dialog.Description id="font-guide-description">
-                Four fonts, picked for being easy to read at very small sizes while still looking like a normal printed book.
+                Five options, led by fonts picked for tiny-size legibility, plus the familiar stock Arial option.
               </Dialog.Description>
             </div>
             <Dialog.Close asChild>
@@ -70,9 +76,9 @@ export function FontGuide() {
               <strong>How they were chosen</strong>
               <span>
                 Each font was printed at 6 px and checked at 150, 300 and 1200 dpi. Legibility came first, not how many
-                words fit. All four are free, open-license fonts. Books already using another font (Arial, Times New
-                Roman, Source Sans 3 and others) still print exactly as before; those fonts are just not offered for
-                new choices.
+                words fit. The four newer picks are free, open-license fonts. Arial uses the metrically compatible Arimo
+                fallback. Books already using another font (Times New Roman, Source Sans 3 and others) still print exactly
+                as before; those fonts are just not offered for new choices.
               </span>
             </aside>
           </div>

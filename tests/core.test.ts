@@ -6,6 +6,7 @@ import { importDocument, resolveArchivePath } from '../packages/core/src/import.
 import { imageDimensions } from '../packages/core/src/images.ts';
 import {
   defaultSettings,
+  pickerFonts,
   documentText,
   effectiveSettings,
   settingsSchema,
@@ -30,6 +31,18 @@ async function importEpub(entries = syntheticEntries) {
 }
 afterEach(async () => {
   await Promise.all(temporary.splice(0).map((dir) => fs.rm(dir, { recursive: true, force: true })));
+});
+describe('print font choices', () => {
+  it('keeps the stock Arial option without changing the new default', () => {
+    expect(defaultSettings().fontFamily).toBe('atkinson-hyperlegible-next');
+    expect(pickerFonts().map(([key]) => key)).toEqual([
+      'atkinson-hyperlegible-next',
+      'atkinson-hyperlegible-next-medium',
+      'dejavu-sans',
+      'charis-sil',
+      'arial',
+    ]);
+  });
 });
 describe('EPUB import', () => {
   it('adds package-level EPUB cover artwork before the reading spine without duplicating inline covers', async () => {

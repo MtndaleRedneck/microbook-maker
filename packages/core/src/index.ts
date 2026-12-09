@@ -39,7 +39,6 @@ export const fonts = [
 // Retired from the font picker (not among the most legible at tiny sizes). Still valid so saved
 // settings keep working; the picker shows one only while a book is using it.
 export const retiredFonts: readonly string[] = [
-  "arial",
   "times-new-roman",
   "atkinson-hyperlegible",
   "source-sans-3",
@@ -53,6 +52,7 @@ const pickerOrder = [
   "atkinson-hyperlegible-next-medium",
   "dejavu-sans",
   "charis-sil",
+  "arial",
 ];
 export const pickerFonts = (current?: string) =>
   [...pickerOrder, ...(current && retiredFonts.includes(current) ? [current] : [])].map(
