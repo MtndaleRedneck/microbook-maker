@@ -198,6 +198,7 @@ export function LayoutControls({ w }: { w: Workspace }) {
               />
             </label>
             {number('fontSizePx', 'Text size in CSS pixels', 'px', 4, rich ? 12 : 10, rich ? 0.25 : 1)}
+            {rich && !pdf && number('lineHeight', 'Line height', '×', 0.5, 1.6, 0.05)}
             {rich && !booklet && number('marginMm', 'Page margins', 'mm', 0, 12, 0.5)}
             {rich && !booklet && number('borderMm', 'Border (scaled, keeps sheet count)', 'mm', 0, 12, 0.25)}
           </>
@@ -245,7 +246,6 @@ export function LayoutControls({ w }: { w: Workspace }) {
         )}
         {rich && !pdf && (
           <>
-            {number('lineHeight', 'Line height', '×', 0.5, 1.6, 0.05)}
             <RichFeatures w={w} group="navigation" first={booklet} />
             <RichFeatures w={w} group="headers" />
             <RichFeatures w={w} group="references" />
