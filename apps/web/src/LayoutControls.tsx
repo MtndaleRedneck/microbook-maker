@@ -4,6 +4,7 @@ import { useRef } from 'react';
 import { Download, RotateCcw, Upload } from 'lucide-react';
 import { defaultSettings, modeLabels, pickerFonts, settingsSchema, type RenderSettings } from '@microbook/core';
 import { Dropdown } from './ui';
+import { FontGuide } from './FontGuide';
 import { HeadingDetection } from './HeadingDetection';
 import { RichFeatures } from './RichFeatures';
 import { MetadataEditor } from './MetadataEditor';
@@ -197,6 +198,7 @@ export function LayoutControls({ w }: { w: Workspace }) {
                 onChange={(fontFamily) => w.edit({ fontFamily })}
               />
             </label>
+            <FontGuide />
             {number('fontSizePx', 'Text size in CSS pixels', 'px', 4, rich ? 12 : 10, rich ? 0.25 : 1)}
             {rich && !pdf && number('lineHeight', 'Line height', '×', 0.5, 1.6, 0.05)}
             {rich && !booklet && number('marginMm', 'Page margins', 'mm', 0, 12, 0.5)}

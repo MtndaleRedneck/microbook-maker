@@ -3558,3 +3558,28 @@ body,
   opacity: 0.45;
   filter: brightness(0.55) contrast(0.9);
 }
+
+.font-guide-trigger {
+  margin: -2px 0 6px;
+  padding: 2px 0;
+  font-size: 12px;
+}
+.tips-dialog h3 small {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.7;
+}
+
+.font-guide-item h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+.font-guide-item p {
+  margin: 0 0 4px;
+}
+
+.sidebar-body .layout-controls .font-field {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}

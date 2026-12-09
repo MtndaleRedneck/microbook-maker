@@ -19,6 +19,9 @@ FROM engine-${TARGETARCH} AS engine
 USER root
 # Extra open-license print fonts (see docs/FONTS.md).
 RUN apt-get update && apt-get install -y --no-install-recommends fontconfig fonts-sil-charis fonts-linuxlibertine fonts-atkinson-hyperlegible fonts-adobe-sourcesans3 && rm -rf /var/lib/apt/lists/*
+# Atkinson Hyperlegible Next (SIL OFL 1.1), static instances; see resources/fonts/atkinson-hyperlegible-next/OFL.txt.
+COPY resources/fonts/atkinson-hyperlegible-next /usr/share/fonts/truetype/atkinson-hyperlegible-next
+RUN fc-cache -f
 
 FROM engine AS build
 WORKDIR /workspace

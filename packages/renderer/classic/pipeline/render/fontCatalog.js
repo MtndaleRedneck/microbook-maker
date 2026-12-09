@@ -38,6 +38,24 @@ const FONT_OPTIONS = [
     detectionFamilies: ['DejaVu Serif'],
   },
   {
+    value: 'atkinson-hyperlegible-next',
+    label: 'Atkinson Hyperlegible Next',
+    stack: "'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', Arial, Arimo, sans-serif",
+    detectionFamilies: ['Atkinson Hyperlegible Next'],
+  },
+  {
+    value: 'atkinson-hyperlegible-next-medium',
+    label: 'Atkinson Hyperlegible Next Medium',
+    stack: "'Atkinson Hyperlegible Next Medium', 'Atkinson Hyperlegible Next', Arial, Arimo, sans-serif",
+    detectionFamilies: ['Atkinson Hyperlegible Next Medium'],
+  },
+  {
+    value: 'charis-sil',
+    label: 'Charis SIL',
+    stack: "'Charis SIL', 'Times New Roman', Tinos, serif",
+    detectionFamilies: ['Charis SIL'],
+  },
+  {
     value: 'dejavu-sans-mono',
     label: 'DejaVu Sans Mono',
     stack: "'DejaVu Sans Mono', monospace",

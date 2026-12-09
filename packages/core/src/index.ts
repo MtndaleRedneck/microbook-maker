@@ -33,22 +33,26 @@ export const fonts = [
   ['linux-libertine', 'Linux Libertine'],
   ['atkinson-hyperlegible', 'Atkinson Hyperlegible'],
   ['source-sans-3', 'Source Sans 3'],
+  ['atkinson-hyperlegible-next', 'Atkinson Hyperlegible Next'],
+  ['atkinson-hyperlegible-next-medium', 'Atkinson Hyperlegible Next Medium'],
 ] as const;
-// Retired from the font picker (they print worse at tiny sizes). Still valid so saved
+// Retired from the font picker (not among the most legible at tiny sizes). Still valid so saved
 // settings keep working; the picker shows one only while a book is using it.
 export const retiredFonts: readonly string[] = [
+  "arial",
+  "times-new-roman",
+  "atkinson-hyperlegible",
+  "source-sans-3",
+  "linux-libertine",
   "courier-new",
-  "dejavu-sans",
   "dejavu-serif",
   "dejavu-sans-mono",
 ];
 const pickerOrder = [
-  "arial",
-  "atkinson-hyperlegible",
-  "source-sans-3",
+  "atkinson-hyperlegible-next",
+  "atkinson-hyperlegible-next-medium",
+  "dejavu-sans",
   "charis-sil",
-  "linux-libertine",
-  "times-new-roman",
 ];
 export const pickerFonts = (current?: string) =>
   [...pickerOrder, ...(current && retiredFonts.includes(current) ? [current] : [])].map(
@@ -65,13 +69,15 @@ export const fontStacks: Record<string, string> = {
   'linux-libertine': '"Linux Libertine O", "Times New Roman", Tinos, serif',
   'atkinson-hyperlegible': '"Atkinson Hyperlegible", Arial, Arimo, sans-serif',
   'source-sans-3': '"Source Sans 3", Arial, Arimo, sans-serif',
+  'atkinson-hyperlegible-next': '"Atkinson Hyperlegible Next", "Atkinson Hyperlegible", Arial, Arimo, sans-serif',
+  'atkinson-hyperlegible-next-medium': '"Atkinson Hyperlegible Next Medium", "Atkinson Hyperlegible Next", Arial, Arimo, sans-serif',
 };
 export const settingsSchema = z
   .object({
     version: z.literal(1).default(1),
     rich: richFeaturesSchema.default(() => richFeaturesSchema.parse({})),
     mode: z.enum(['classic', 'book']).default('book'),
-    fontFamily: z.enum(fonts.map((f) => f[0]) as [string, ...string[]]).default('arial'),
+    fontFamily: z.enum(fonts.map((f) => f[0]) as [string, ...string[]]).default('atkinson-hyperlegible-next'),
     fontSizePx: z.number().min(4).max(12).default(6),
     borderStyle: z.enum(['dashed', 'solid', 'dotted', 'none']).default('solid'),
     foldGaps: z.boolean().default(true),

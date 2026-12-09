@@ -100,4 +100,4 @@ The header options now sit together in one **Page headers** section in Rich mode
 
 ## Fonts
 
-The font picker lists six fonts: Arial (default), Atkinson Hyperlegible, Source Sans 3, Charis SIL, Linux Libertine and Times New Roman. Courier New and the three DejaVu fonts were dropped from the picker because they cost 13 to 35 percent of words per sheet. They stay valid so saved books still render. Details and licenses are in docs/FONTS.md.
+The font picker lists four fonts: Atkinson Hyperlegible Next (default), Atkinson Hyperlegible Next Medium, DejaVu Sans and Charis SIL, chosen for legibility at tiny sizes. A "Why these fonts?" dialog under the Font setting explains each one. Other fonts stay valid so saved books still render. Details and licenses are in docs/FONTS.md.
