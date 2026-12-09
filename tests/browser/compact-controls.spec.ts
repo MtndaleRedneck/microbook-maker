@@ -243,7 +243,7 @@ test('compact sidebar aligns accordions, keeps font on one line and exposes opti
   await page.getByRole('combobox', { name: 'Reading order', exact: true }).click();
   await page.getByRole('option', { name: 'By quadrant', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Apply', exact: true })).toBeEnabled();
-  await page.getByText('Advanced', { exact: true }).click();
+  await page.getByText('Contents & bookmarks', { exact: true }).click();
   await expect(page.getByLabel('Wrap printed contents titles')).not.toBeChecked();
   await page.getByLabel('Wrap printed contents titles').check();
   await expect(page.getByRole('button', { name: 'Apply', exact: true })).toBeEnabled();

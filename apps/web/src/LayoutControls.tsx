@@ -10,6 +10,11 @@ import { MetadataEditor } from './MetadataEditor';
 import type { useWorkspace } from './useWorkspace';
 import type { PreviewLoading } from './store';
 export type Workspace = ReturnType<typeof useWorkspace>;
+const presets: [string, Partial<RenderSettings>][] = [
+  ['Compact', { fontSizePx: 5.5, lineHeight: 0.95, marginMm: 0 }],
+  ['Balanced', { fontSizePx: 6, lineHeight: 1, marginMm: 0 }],
+  ['Roomy', { fontSizePx: 6.5, lineHeight: 1.1, marginMm: 1 }],
+];
 export function LayoutControls({ w }: { w: Workspace }) {
   const settingsInput = useRef<HTMLInputElement>(null);
   const s = settingsSchema.parse(w.kept?.settings || w.draft);
@@ -170,6 +175,19 @@ export function LayoutControls({ w }: { w: Workspace }) {
         {pdf && <PdfControls w={w} />}
         {!pdf && (
           <>
+            {rich && (
+              <div className="segments preset-row" aria-label="Spacing preset">
+                {presets.map(([name, values]) => (
+                  <button
+                    key={name}
+                    aria-pressed={Object.entries(values).every(([k, v]) => s[k as keyof RenderSettings] === v)}
+                    onClick={() => w.edit(values)}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            )}
             <label className="field font-field">
               <span>Font</span>
               <Dropdown
@@ -180,10 +198,13 @@ export function LayoutControls({ w }: { w: Workspace }) {
               />
             </label>
             {number('fontSizePx', 'Text size in CSS pixels', 'px', 4, rich ? 12 : 10, rich ? 0.25 : 1)}
+            {rich && !booklet && number('marginMm', 'Page margins', 'mm', 0, 12, 0.5)}
+            {rich && !booklet && number('borderMm', 'Border (scaled, keeps sheet count)', 'mm', 0, 12, 0.25)}
           </>
         )}
         {!booklet && (
-          <>
+          <details className="layout-accordion-start" open>
+            <summary>Folding</summary>
             <label className="field">
               <span>Fold lines</span>
               <Dropdown
@@ -220,12 +241,12 @@ export function LayoutControls({ w }: { w: Workspace }) {
             {s.foldGaps && <>{number('foldGapMm', 'Fold gap size', 'mm', 0.5, 6, 0.25)}</>}
             {number('cellGapHorizontalMm', 'Cell gap size horizontal', 'mm', 0.5, 6, 0.1)}
             {number('cellGapVerticalMm', 'Cell gap size vertical', 'mm', 0.5, 6, 0.1)}
-          </>
+          </details>
         )}
         {rich && !pdf && (
           <>
             {number('lineHeight', 'Line height', '×', 0.5, 1.6, 0.05)}
-            <RichFeatures w={w} group="navigation" />
+            <RichFeatures w={w} group="navigation" first={booklet} />
             <RichFeatures w={w} group="headers" />
             <RichFeatures w={w} group="references" />
             <details>
@@ -247,7 +268,7 @@ export function LayoutControls({ w }: { w: Workspace }) {
                 />
               </label>
               {number('paragraphIndentEm', 'Indent', 'em', 0, 3, 0.1)}
-              {number('paragraphGapEm', 'Paragraph gap', 'em', 0, 2, 0.1)}
+              {s.paragraphStyle !== 'spaced' && number('paragraphGapEm', 'Paragraph gap', 'em', 0, 2, 0.1)}
               <RichFeatures w={w} group="passages" />
             </details>
             <details>
@@ -329,41 +350,6 @@ export function LayoutControls({ w }: { w: Workspace }) {
               }
             />
           </label>
-          {rich && !pdf && (
-            <>
-              <label className="check-field">
-                <span>Wrap printed contents titles</span>
-                <input
-                  type="checkbox"
-                  checked={s.rich.contentsWrap}
-                  onChange={(e) => w.edit({ rich: { ...s.rich, contentsWrap: e.target.checked } })}
-                />
-              </label>
-              {!booklet && number('marginMm', 'Page margins', 'mm', 0, 12, 0.5)}
-              {!booklet && number('borderMm', 'Border (scaled, keeps sheet count)', 'mm', 0, 12, 0.25)}
-              {check('sourcePageNumbers', 'Source page numbers')}
-              <label className="field">
-                <span>Opening image order</span>
-                <Dropdown
-                  label="Opening image order"
-                  value={s.rich.openingImageOrder}
-                  options={[
-                    ['text-first', 'Text first'],
-                    ['image-first', 'Image first'],
-                    ['source', 'Keep source order'],
-                  ]}
-                  onChange={(openingImageOrder) =>
-                    w.edit({
-                      rich: {
-                        ...s.rich,
-                        openingImageOrder: openingImageOrder as typeof s.rich.openingImageOrder,
-                      },
-                    })
-                  }
-                />
-              </label>
-            </>
-          )}
           <div className="settings-file-actions">
             <button
               className="full-button"
@@ -397,6 +383,14 @@ export function LayoutControls({ w }: { w: Workspace }) {
               }}
             />
           </div>
+          <button
+            className="full-button"
+            onClick={() =>
+              w.prefs.patch({ settings: { ...w.prefs.settings, [w.mode]: { ...s } } })
+            }
+          >
+            Save as my default
+          </button>
           <button
             className="full-button"
             onClick={() => w.doc && w.prefs.edit(w.doc.id, defaultSettings(w.mode))}

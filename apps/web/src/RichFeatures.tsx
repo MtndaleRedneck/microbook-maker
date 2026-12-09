@@ -3,9 +3,11 @@ import { Dropdown } from './ui';
 import type { Workspace } from './LayoutControls';
 export function RichFeatures({
   w,
+  first,
   group,
 }: {
   w: Workspace;
+  first?: boolean;
   group: 'navigation' | 'headers' | 'references' | 'passages' | 'headings' | 'images';
 }) {
   const s = richFeaturesSchema.parse((w.kept?.settings || w.draft).rich || {});
@@ -46,27 +48,38 @@ export function RichFeatures({
   );
   if (group === 'navigation')
     return (
-      <details className="layout-accordion-start">
-        <summary>Navigation &amp; references</summary>
+      <details className={first ? 'layout-accordion-start' : undefined}>
+        <summary>Contents &amp; bookmarks</summary>
         {select('contents', 'Printed contents', [
           ['compact', 'Compact generated'],
           ['publisher', 'Publisher’s original'],
           ['none', 'None'],
         ])}
-        {select('contentsDepth', 'Contents depth', [
-          ['chapters', 'Parts and chapters'],
-          ['all', 'All sections'],
-        ])}
+        {s.contents !== 'none' &&
+          select('contentsDepth', 'Contents depth', [
+            ['chapters', 'Parts and chapters'],
+            ['all', 'All sections'],
+          ])}
+        {s.contents !== 'none' && check('contentsWrap', 'Wrap printed contents titles')}
         {check('bookmarks', 'PDF bookmarks')}
-        {select('bookmarkDepth', 'Bookmark depth', [
-          ['chapters', 'Parts and chapters'],
-          ['all', 'All sections'],
-        ])}
+        {s.bookmarks &&
+          select('bookmarkDepth', 'Bookmark depth', [
+            ['chapters', 'Parts and chapters'],
+            ['all', 'All sections'],
+          ])}
         {select('pageReferences', 'Original page references', [
           ['off', 'Off'],
           ['headers', 'Mini headers'],
           ['boundaries', 'Source boundaries'],
         ])}
+        <label className="check-field">
+          <span>Original page numbers</span>
+          <input
+            type="checkbox"
+            checked={!!(w.kept?.settings || w.draft).sourcePageNumbers}
+            onChange={(e) => w.edit({ sourcePageNumbers: e.target.checked })}
+          />
+        </label>
         {!w.doc?.pageList?.length && !w.doc?.blocks.some((b) => b.pageLabel) && (
           <small>No original page markers supplied by this book.</small>
         )}
@@ -165,6 +178,7 @@ export function RichFeatures({
           <small>No usable publisher fonts found; MicroBook’s heading font will be used.</small>
         )}
         {check('dropCaps', 'Chapter drop caps')}
+        {s.dropCaps && (
         <label className="field">
           <span>Drop cap height</span>
           <Dropdown
@@ -177,6 +191,7 @@ export function RichFeatures({
             onChange={(v) => edit({ dropCapLines: Number(v) as 2 | 3 })}
           />
         </label>
+        )}
       </>
     );
   const draft = w.kept?.settings || w.draft;

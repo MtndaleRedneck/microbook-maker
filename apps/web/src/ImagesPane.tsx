@@ -149,6 +149,28 @@ export function ImagesPane({
           <fieldset disabled={!!w.kept}>
             <ImageOutputControls w={w} />
             <RichFeatures w={w} group="images" />
+            {draft.mode === 'book' && (
+              <label className="field">
+                <span>Opening image order</span>
+                <Dropdown
+                  label="Opening image order"
+                  value={draft.rich.openingImageOrder}
+                  options={[
+                    ['text-first', 'Text first'],
+                    ['image-first', 'Image first'],
+                    ['source', 'Keep source order'],
+                  ]}
+                  onChange={(openingImageOrder) =>
+                    w.edit({
+                      rich: {
+                        ...draft.rich,
+                        openingImageOrder: openingImageOrder as typeof draft.rich.openingImageOrder,
+                      },
+                    })
+                  }
+                />
+              </label>
+            )}
             <label className="check-field">
               <span>Include images</span>
               <input

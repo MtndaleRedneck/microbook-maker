@@ -53,7 +53,7 @@ export function PdfControls({ w }: { w: Workspace }) {
       </label>
       {s.printFormat !== 'booklet' && (
         <label className="check-field">
-          <span>Source page numbers</span>
+          <span>PDF page numbers</span>
           <input
             type="checkbox"
             checked={pdf.pageNumbers}
