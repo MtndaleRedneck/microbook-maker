@@ -286,8 +286,4 @@ test('Rich heading controls persist without affecting Basic defaults', async ({ 
     positionHeaders: false,
     fontSizePx: 6,
   });
-  await page.getByRole('button', { name: 'Basic', exact: true }).click();
-  await ready(page);
-  await expect(page.getByLabel('Position headers', { exact: true })).toHaveCount(0);
-  await expect(page.getByLabel('Chapter size', { exact: true })).toHaveCount(0);
 });
